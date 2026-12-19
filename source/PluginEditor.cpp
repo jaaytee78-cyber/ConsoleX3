@@ -21,6 +21,9 @@ PluginEditor::PluginEditor (PluginProcessor& p)
         airwindowsLookAndFeel.setColour(juce::ResizableWindow::backgroundColourId, airwindowsLookAndFeel.defaultColour);
         airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     }
+    customFaceplate = juce::ImageCache::getFromMemory(
+        BinaryData::consolex3_faceplate_q88_jpg,
+        BinaryData::consolex3_faceplate_q88_jpgSize);
     updateTrackProperties();
     updatePluginSize();
     
@@ -588,6 +591,9 @@ void PluginEditor::paint (juce::Graphics& g)
     g.drawFittedText("CONSOLEX3  |  CUSTOM EDITION", badge.toNearestInt(),
                      juce::Justification::centred, 1);
     //draw global bevel effect, either from the color or from the color of the blurred texture, and a black border
+    // Custom Edition photorealistic chassis: draw behind all live JUCE controls.
+    if (customFaceplate.isValid())
+        g.drawImage(customFaceplate, getLocalBounds().toFloat());
 }
 
 void PluginEditor::resized()
