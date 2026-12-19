@@ -594,6 +594,32 @@ void PluginEditor::paint (juce::Graphics& g)
     // Custom Edition photorealistic chassis: draw behind all live JUCE controls.
     if (customFaceplate.isValid())
         g.drawImage(customFaceplate, getLocalBounds().toFloat());
+
+    // Restore the two upper chassis fixing screws at the VU-meter bay corners.
+    // Drawn as live vector details so they remain crisp at every editor size.
+    const auto chassis = getLocalBounds().toFloat();
+    const float screwRadius = juce::jlimit(4.0f, 8.0f, chassis.getWidth() * 0.0055f);
+    const float screwInsetX = chassis.getWidth() * 0.027f;
+    const float screwY = chassis.getHeight() * 0.075f;
+    auto drawChassisScrew = [&g, screwRadius](juce::Point<float> centre)
+    {
+        const auto r = screwRadius;
+        g.setColour(juce::Colour(0xff050607).withAlpha(0.72f));
+        g.fillEllipse(centre.x - r - 1.0f, centre.y - r + 1.0f, (r + 1.0f) * 2.0f, (r + 1.0f) * 2.0f);
+        g.setGradientFill(juce::ColourGradient(juce::Colour(0xfff0d39a), centre.x - r, centre.y - r,
+                                               juce::Colour(0xff51432f), centre.x + r, centre.y + r, false));
+        g.fillEllipse(centre.x - r, centre.y - r, r * 2.0f, r * 2.0f);
+        g.setColour(juce::Colour(0xff17191a));
+        g.drawEllipse(centre.x - r, centre.y - r, r * 2.0f, r * 2.0f, 0.8f);
+        g.setColour(juce::Colour(0xff29251e));
+        g.drawLine(centre.x - r * 0.48f, centre.y + r * 0.38f,
+                   centre.x + r * 0.48f, centre.y - r * 0.38f, 1.25f);
+        g.setColour(juce::Colour(0xffffe2ae).withAlpha(0.58f));
+        g.drawLine(centre.x - r * 0.42f, centre.y + r * 0.25f,
+                   centre.x + r * 0.42f, centre.y - r * 0.51f, 0.55f);
+    };
+    drawChassisScrew({ screwInsetX, screwY });
+    drawChassisScrew({ chassis.getRight() - screwInsetX, screwY });
 }
 
 void PluginEditor::resized()
