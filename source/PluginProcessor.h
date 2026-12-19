@@ -94,6 +94,8 @@ public:
             NEW_VALUE,
             PEAK_LEFT,
             PEAK_RIGHT,
+            RMS_LEFT,
+            RMS_RIGHT,
             SLEW_LEFT,
             SLEW_RIGHT,
             ZERO_LEFT,
@@ -218,6 +220,8 @@ public:
     
     double peakLeft = 0.0;
     double peakRight = 0.0;
+    double rmsSumSquaresLeft = 0.0;
+    double rmsSumSquaresRight = 0.0;
     double slewLeft = 0.0;
     double slewRight = 0.0;
     double previousLeft = 0.0;
