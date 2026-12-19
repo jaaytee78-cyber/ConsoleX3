@@ -510,6 +510,22 @@ void PluginEditor::paint (juce::Graphics& g)
     g.setOpacity(0.384f); g.drawRect(2, 2, getLocalBounds().getWidth()-4, getLocalBounds().getHeight()-4);
     g.setOpacity(0.618f); g.drawRect(1, 1, getLocalBounds().getWidth()-2, getLocalBounds().getHeight()-2);
     g.setOpacity(1.000f); g.drawRect(0, 0, getLocalBounds().getWidth(), getLocalBounds().getHeight());
+
+    // Custom Edition faceplate: restrained champagne pinstripe and dark inner gasket.
+    // This is purely visual; the meter and all parameter controls remain untouched.
+    const auto face = getLocalBounds().toFloat().reduced(5.0f);
+    g.setOpacity(1.0f);
+    g.setColour(juce::Colour(0xffb99a62).withAlpha(0.82f));
+    g.drawRoundedRectangle(face, 5.0f, 1.15f);
+    g.setColour(juce::Colour(0xff090b0c).withAlpha(0.72f));
+    g.drawRoundedRectangle(face.reduced(3.0f), 3.5f, 1.0f);
+
+    // Small model badge in the lower faceplate edge.
+    const auto badge = juce::Rectangle<float>(face.getCentreX() - 66.0f, face.getBottom() - 13.0f, 132.0f, 9.0f);
+    g.setFont(juce::FontOptions(8.5f, juce::Font::bold));
+    g.setColour(juce::Colour(0xffc9ad79));
+    g.drawFittedText("CONSOLEX3  •  CUSTOM EDITION", badge.toNearestInt(),
+                     juce::Justification::centred, 1);
     //draw global bevel effect, either from the color or from the color of the blurred texture, and a black border
 }
 
