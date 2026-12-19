@@ -437,7 +437,7 @@ void PluginEditor::paint (juce::Graphics& g)
         g.fillRect(meterBorder.getTopRight().x-(linewidth*2), meterBorder.getTopRight().y+linewidth, linewidth, meterBorder.getHeight()-linewidth);
         g.fillRect(meterBorder.getBottomLeft().x+linewidth, meterBorder.getBottomLeft().y-linewidth, meterBorder.getWidth()-(linewidth*3), linewidth);
         area.removeFromTop(meter.displayHeight+(linewidth*3)); //remaining area is for controls. getProportion sets first start X and Y placement, then size X and Y placement
-        area.removeFromBottom(linewidth);
+        area.removeFromBottom(linewidth * 2); // reserve a deeper lower label-safe margin above the faceplate trim
         float skew = airwindowsLookAndFeel.applyTilt; //this is the amount of tilt the knobs experience at top and bottom. MAX 0.5 becomes full tilt
         if (aspectRatio >= 0.0f && aspectRatio < 0.25f+(0.25f*skew)) { //8h-1w
             auto eqPane = area;
@@ -968,7 +968,7 @@ void PluginEditor::resized()
             const int left = LPQKnob.getRight() + 8;
             const int right = FADKnob.getX() - 8;
             const int top = std::max(THRKnob.getY(), HIPKnob.getY()) + 2;
-            const int bottom = area.getBottom() - 38; // keep the second-row captions clear of the lower faceplate trim
+            const int bottom = area.getBottom() - 48; // keep second-row captions clear of the lower faceplate trim
             juce::Rectangle<int> characterBounds(left, top,
                 std::max(1, right - left), std::max(1, bottom - top));
             characterBounds = characterBounds.reduced(2, 1);
