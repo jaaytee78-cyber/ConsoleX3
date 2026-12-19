@@ -101,13 +101,35 @@ void AirwindowsLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, i
     const juce::Colour ivory (0xffeee5d2);
     const juce::Colour amber (0xffffb45b);
 
-    // Fine champagne bezel and recessed graphite dial.
-    g.setColour (juce::Colours::black.withAlpha(0.55f));
-    g.fillEllipse (dial.withSizeKeepingCentre(radius * 2.12f, radius * 2.12f).translated(0.0f, 1.5f));
-    g.setColour (brassDark);
-    g.fillEllipse (dial.withSizeKeepingCentre(radius * 2.08f, radius * 2.08f));
-    g.setColour (brass);
-    g.drawEllipse (dial.withSizeKeepingCentre(radius * 2.02f, radius * 2.02f), juce::jmax(1.0f, radius * 0.055f));
+    // Layered champagne-metal bezel: dark machined sidewall, bright outer lip,
+    // and a fine inner retaining ring for a more substantial hardware feel.
+    const auto shadowBounds = dial.withSizeKeepingCentre(radius * 2.16f, radius * 2.16f).translated(0.0f, radius * 0.055f);
+    const auto bezelBounds = dial.withSizeKeepingCentre(radius * 2.08f, radius * 2.08f);
+    const auto lipBounds = dial.withSizeKeepingCentre(radius * 2.025f, radius * 2.025f);
+    const auto innerBezelBounds = dial.withSizeKeepingCentre(radius * 1.94f, radius * 1.94f);
+    g.setColour (juce::Colours::black.withAlpha(0.68f));
+    g.fillEllipse (shadowBounds);
+    juce::ColourGradient bezelGradient (juce::Colour(0xffe2c58a),
+                                         bezelBounds.getX(), bezelBounds.getY(),
+                                         brassDark,
+                                         bezelBounds.getRight(), bezelBounds.getBottom(), false);
+    bezelGradient.addColour (0.24, juce::Colour(0xff9d7c49));
+    bezelGradient.addColour (0.52, juce::Colour(0xffd0b078));
+    bezelGradient.addColour (0.78, juce::Colour(0xff80633e));
+    g.setGradientFill (bezelGradient);
+    g.fillEllipse (bezelBounds);
+    g.setColour (juce::Colour(0xffffe5ad).withAlpha(0.82f));
+    g.drawEllipse (lipBounds, juce::jmax(1.0f, radius * 0.035f));
+    g.setColour (juce::Colour(0xff5f492d).withAlpha(0.95f));
+    g.drawEllipse (innerBezelBounds, juce::jmax(0.8f, radius * 0.025f));
+    // Narrow upper-left reflection catches the metal lip without looking chrome-like.
+    g.setColour (juce::Colours::white.withAlpha(0.24f));
+    juce::Path bezelGlint;
+    bezelGlint.addArc (lipBounds.getX() + radius * 0.07f, lipBounds.getY() + radius * 0.07f,
+                       lipBounds.getWidth() - radius * 0.14f, lipBounds.getHeight() - radius * 0.14f,
+                       juce::degreesToRadians(205.0f), juce::degreesToRadians(255.0f), true);
+    g.strokePath (bezelGlint, juce::PathStrokeType (juce::jmax(0.8f, radius * 0.035f)));
+
     // Subtle radial face shading gives the control a machined, domed surface
     // without changing its geometry or interaction.
     const auto faceBounds = dial.withSizeKeepingCentre(radius * 1.88f, radius * 1.88f);
