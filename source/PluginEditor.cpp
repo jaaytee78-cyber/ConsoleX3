@@ -655,7 +655,7 @@ void PluginEditor::resized()
         float A1x = 0.08f; float A2x = 0.55f; float A1y = 0.18f; float A2y = 0.62f; //A is four medium knobs in a box
         float B1x = 0.04f; float B1y = 0.3f; float B2x = 0.54f; float B2y = 0.05f; //B is big and small knob above right
         float C1x = 0.06f; float C2x = 0.2f; float C1y = 0.03f; float C2y = 0.2f; float C3y = 0.35f; float C4y = 0.51f; float C5y = 0.64f;  float C6y = 0.8f; //C is the six slider bank, evenly spaced
-        float D1x = 0.06f; float D1y = 0.22f; float D2x = 0.05f; float D3x = 0.36f; float D4x = 0.67f; float D234y = 0.52f; //D is one slider with three knobs under it:
+        float D1x = 0.06f; float D1y = 0.22f; float D2x = 0.05f; float D3x = 0.36f; float D4x = 0.67f; float D234y = 0.42f; //D is one slider with three knobs under it:
         float S1x = 0.04f; float S1y = 0.08f; //S is single knob
         
         if (aspectRatio >= 0.0f && aspectRatio < 0.25f+(0.25f*skew)) { //8h-1w
