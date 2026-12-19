@@ -968,7 +968,7 @@ void PluginEditor::resized()
             const int left = LPQKnob.getRight() + 8;
             const int right = FADKnob.getX() - 8;
             const int top = std::max(THRKnob.getY(), HIPKnob.getY()) + 2;
-            const int bottom = area.getBottom() - 22; // reserve footer clearance for rotary labels
+            const int bottom = area.getBottom() - 38; // keep the second-row captions clear of the lower faceplate trim
             juce::Rectangle<int> characterBounds(left, top,
                 std::max(1, right - left), std::max(1, bottom - top));
             characterBounds = characterBounds.reduced(2, 1);
