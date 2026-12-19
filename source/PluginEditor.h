@@ -138,14 +138,14 @@ private:
     juce::Slider RATKnob { "Inv/Wet" };
     
     juce::Slider TRMKnob { "Input" };
-    juce::Slider MDEKnob { "Channel | Buss" };
+    juce::Slider MDEKnob { "Channel / Buss" };
     juce::Slider DISKnob { "Meter Mode" };
     juce::Slider SMOKnob { "Smoothing" };
     juce::Slider MORKnob { "More" };
     
-    juce::Slider LOPKnob { "Lowpass" };
+    juce::Slider LOPKnob { "Low-pass" };
     juce::Slider LPQKnob { "Resonance" };
-    juce::Slider HIPKnob { "Hipass" };
+    juce::Slider HIPKnob { "High-pass" };
     juce::Slider HPQKnob { "Resonance" };
     
     juce::Slider PANKnob { "Pan" };
