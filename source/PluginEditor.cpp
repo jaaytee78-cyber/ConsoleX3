@@ -583,7 +583,7 @@ void PluginEditor::paint (juce::Graphics& g)
 
     // Small model badge in the lower faceplate edge.
     const auto badge = juce::Rectangle<float>(face.getCentreX() - 66.0f, face.getBottom() - 13.0f, 132.0f, 9.0f);
-    g.setFont(juce::FontOptions(8.5f, juce::Font::bold));
+    g.setFont(juce::FontOptions(9.5f, juce::Font::bold));
     g.setColour(juce::Colour(0xffc9ad79));
     g.drawFittedText("CONSOLEX3  •  CUSTOM EDITION", badge.toNearestInt(),
                      juce::Justification::centred, 1);
