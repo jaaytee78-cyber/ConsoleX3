@@ -140,7 +140,7 @@ void AirwindowsLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, i
     g.setColour (ivory.withAlpha(0.85f));
     g.drawEllipse (dial.withSizeKeepingCentre(radius * 0.22f, radius * 0.22f), 0.8f);
 
-    g.setFont (juce::FontOptions(juce::jmax(10.0f, labelHeight * 0.62f), juce::Font::bold));
+    g.setFont (juce::FontOptions(juce::jmax(11.0f, labelHeight * 0.70f), juce::Font::bold));
     g.setColour (ivory);
     g.drawFittedText (slider.getName(), bounds.withTrimmedTop(bounds.getHeight() - labelHeight).toNearestInt(),
                       juce::Justification::centred, 1);
