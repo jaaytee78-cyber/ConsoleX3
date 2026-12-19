@@ -68,7 +68,7 @@ public:
             g.fillEllipse(centre.x-4.0f,centre.y-4.0f,8.0f,8.0f);
             g.setColour(juce::Colour(0xff292824));
             g.setFont(juce::FontOptions(juce::jmax(7.0f,panel.getHeight()*0.055f),juce::Font::bold));
-            g.drawText("VU STYLE  •  PEAK-DRIVEN",panel.withTrimmedTop(panel.getHeight()*0.88f).toNearestInt(),juce::Justification::centred);
+            g.drawText("VU STYLE  |  PEAK-DRIVEN",panel.withTrimmedTop(panel.getHeight()*0.88f).toNearestInt(),juce::Justification::centred);
         }
     }
 private:
