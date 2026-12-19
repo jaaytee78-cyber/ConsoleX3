@@ -6,6 +6,85 @@
 
 
 
+
+class CustomStereoMeter : public juce::Component, private juce::Timer
+{
+public:
+    CustomStereoMeter() { startTimerHz(30); }
+    void setPeakLevels(float left, float right)
+    {
+        target[0] = juce::jlimit(0.0f, 1.0f, left);
+        target[1] = juce::jlimit(0.0f, 1.0f, right);
+    }
+    void paint(juce::Graphics& g) override
+    {
+        auto area = getLocalBounds().toFloat().reduced(3.0f);
+        g.setColour(juce::Colour(0xff111416));
+        g.fillRoundedRectangle(area, 7.0f);
+        g.setColour(juce::Colour(0xffb99a62));
+        g.drawRoundedRectangle(area, 7.0f, 1.4f);
+        const float gap = juce::jmax(5.0f, area.getWidth() * 0.018f);
+        const float meterW = (area.getWidth() - gap * 3.0f) * 0.5f;
+        for (int channel=0; channel<2; ++channel)
+        {
+            auto panel = juce::Rectangle<float>(area.getX()+gap+(meterW+gap)*channel,
+                                                area.getY()+gap, meterW, area.getHeight()-gap*2.0f);
+            g.setColour(juce::Colour(0xffd9d0b9));
+            g.fillRoundedRectangle(panel, 4.0f);
+            g.setColour(juce::Colour(0xff8f805f));
+            g.drawRoundedRectangle(panel, 4.0f, 1.0f);
+            auto face = panel.reduced(panel.getWidth()*0.07f, panel.getHeight()*0.10f);
+            g.setColour(juce::Colour(0xff262522));
+            g.setFont(juce::FontOptions(juce::jmax(9.0f, panel.getHeight()*0.085f), juce::Font::bold));
+            g.drawText(channel==0 ? "LEFT" : "RIGHT", face.removeFromTop(panel.getHeight()*0.12f), juce::Justification::centred);
+            auto scale = face.reduced(face.getWidth()*0.08f, face.getHeight()*0.12f);
+            const auto centre = juce::Point<float>(scale.getCentreX(), scale.getBottom()-scale.getHeight()*0.12f);
+            const float radius = juce::jmin(scale.getWidth()*0.47f, scale.getHeight()*0.88f);
+            const float start = juce::MathConstants<float>::pi*1.15f;
+            const float finish = juce::MathConstants<float>::pi*1.85f;
+            for (int tick=0; tick<=10; ++tick)
+            {
+                const float a=start+(finish-start)*(float)tick/10.0f;
+                const float r1=radius*0.78f, r2=radius*0.91f;
+                juce::Point<float> p1(centre.x+std::cos(a)*r1,centre.y+std::sin(a)*r1);
+                juce::Point<float> p2(centre.x+std::cos(a)*r2,centre.y+std::sin(a)*r2);
+                g.setColour(juce::Colour(0xff292824));
+                g.drawLine(p1.x,p1.y,p2.x,p2.y,tick%5==0?1.7f:1.0f);
+                if(tick%2==0)
+                {
+                    juce::String label = juce::String(-20+tick*2);
+                    auto lp=juce::Point<float>(centre.x+std::cos(a)*radius*0.68f,centre.y+std::sin(a)*radius*0.68f);
+                    g.setFont(juce::FontOptions(juce::jmax(7.0f,panel.getHeight()*0.055f)));
+                    g.drawText(label,juce::Rectangle<float>(lp.x-10.0f,lp.y-6.0f,20.0f,12.0f).toNearestInt(),juce::Justification::centred);
+                }
+            }
+            const float needleAngle=start+(finish-start)*needle[channel];
+            juce::Point<float> tip(centre.x+std::cos(needleAngle)*radius*0.78f,centre.y+std::sin(needleAngle)*radius*0.78f);
+            g.setColour(juce::Colour(0x55c47b32));
+            g.drawLine(centre.x,centre.y,tip.x,tip.y,4.0f);
+            g.setColour(juce::Colour(0xffb45b32));
+            g.drawLine(centre.x,centre.y,tip.x,tip.y,1.8f);
+            g.setColour(juce::Colour(0xff80633e));
+            g.fillEllipse(centre.x-4.0f,centre.y-4.0f,8.0f,8.0f);
+            g.setColour(juce::Colour(0xff292824));
+            g.setFont(juce::FontOptions(juce::jmax(7.0f,panel.getHeight()*0.055f),juce::Font::bold));
+            g.drawText("VU STYLE  •  PEAK-DRIVEN",panel.withTrimmedTop(panel.getHeight()*0.88f).toNearestInt(),juce::Justification::centred);
+        }
+    }
+private:
+    void timerCallback() override
+    {
+        for(int i=0;i<2;++i)
+        {
+            const float speed=target[i]>needle[i]?0.34f:0.075f;
+            needle[i]+= (target[i]-needle[i])*speed;
+        }
+        repaint();
+    }
+    float target[2]{0.0f,0.0f};
+    float needle[2]{0.0f,0.0f};
+};
+
 //==============================================================================
 class PluginEditor : public juce::AudioProcessorEditor, juce::Slider::Listener
 {
@@ -39,6 +118,9 @@ private:
     std::unique_ptr<IdleTimer> idleTimer;
     AirwindowsLookAndFeel airwindowsLookAndFeel;
     AirwindowsMeter meter;
+    CustomStereoMeter customStereoMeter;
+    float lastPeakLeft = 0.0f;
+    float lastPeakRight = 0.0f;
     float aspectRatio = 1.0;
  
     juce::Slider HIGKnob { "High" };
