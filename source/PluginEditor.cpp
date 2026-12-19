@@ -553,7 +553,7 @@ void PluginEditor::paint (juce::Graphics& g)
         g.drawRoundedRectangle(panel, 5.0f, 1.0f);
         auto tag = panel.removeFromTop(13.0f).reduced(7.0f, 0.0f);
         g.setColour(juce::Colour(0xffc9ad79));
-        g.setFont(juce::FontOptions(9.0f, juce::Font::bold));
+        g.setFont(juce::FontOptions(10.0f, juce::Font::bold));
         g.drawText(title, tag.toNearestInt(), juce::Justification::centredLeft, false);
     };
     auto boundsOf = [](std::initializer_list<juce::Component*> controls)
