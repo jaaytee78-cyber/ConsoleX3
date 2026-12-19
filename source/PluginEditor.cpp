@@ -10,16 +10,16 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     airwindowsLookAndFeel.defaultColour = juce::Colour(0xff24272a);
     airwindowsLookAndFeel.setColour(juce::ResizableWindow::backgroundColourId, juce::Colour(0xff24272a));
     airwindowsLookAndFeel.setColour(juce::Slider::backgroundColourId, juce::Colour(0xff303438));
-    airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b));
+    airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     airwindowsLookAndFeel.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(0xffb99a62));
     airwindowsLookAndFeel.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xff111315));
 
     if (hostTrackColour != juce::Colour()) {
         airwindowsLookAndFeel.setColour(juce::ResizableWindow::backgroundColourId, hostTrackColour);
-        airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, hostTrackColour);
+        airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     } else {
         airwindowsLookAndFeel.setColour(juce::ResizableWindow::backgroundColourId, airwindowsLookAndFeel.defaultColour);
-        airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, airwindowsLookAndFeel.defaultColour);
+        airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     }
     updateTrackProperties();
     updatePluginSize();
@@ -28,13 +28,15 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     idleTimer->startTimer(1000/30); //space between UI screen updates. Larger is slower updates to screen
     
     meter.setOpaque(true);
-    addAndMakeVisible(customStereoMeter);
+    // Keep the legacy Airwindows history display available internally, but never
+    // let it cover the Custom Edition stereo meter in the editor.
+    addAndMakeVisible(meter);
     meter.setVisible(false);
+    addAndMakeVisible(customStereoMeter);
     meter.resetArrays();
     meter.displayTrackName = hostTrackName;
     meter.displayTrackLetter = hostTrackName.substring(0,1);
     meter.addMouseListener(this, false);
-    addAndMakeVisible(meter);
     meter.outputR = 10.0;
     meter.outputG = 10.0;
     meter.outputB = 10.0;
@@ -149,7 +151,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     HIGKnob.setDoubleClickReturnValue(true, 0.5);
     HIGKnob.addListener(this);
     addAndMakeVisible(HIGKnob);
-    HIGKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.8f, 0.152f, 0.164f, 1.0f)); //fixed thumb color red
+    HIGKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     HMGKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     HMGKnob.setRange(0.0f, 1.0f);
@@ -157,7 +159,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     HMGKnob.setDoubleClickReturnValue(true, 0.5);
     HMGKnob.addListener(this);
     addAndMakeVisible(HMGKnob);
-    HMGKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.1f, 0.63f, 0.1f, 1.0f)); //fixed thumb color green
+    HMGKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     LMGKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     LMGKnob.setRange(0.0f, 1.0f);
@@ -165,7 +167,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     LMGKnob.setDoubleClickReturnValue(true, 0.5);
     LMGKnob.addListener(this);
     addAndMakeVisible(LMGKnob);
-    LMGKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.078f, 0.466f, 0.7f, 1.0f)); //fixed thumb color blue
+    LMGKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     BSGKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     BSGKnob.setRange(0.0f, 1.0f);
@@ -173,7 +175,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     BSGKnob.setDoubleClickReturnValue(true, 0.5);
     BSGKnob.addListener(this);
     addAndMakeVisible(BSGKnob);
-    BSGKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.513f, 0.27f, 0.153f, 1.0f)); //fixed thumb color brown
+    BSGKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     HIFKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     HIFKnob.setRange(0.0f, 1.0f);
@@ -181,7 +183,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     HIFKnob.setDoubleClickReturnValue(true, 0.5);
     HIFKnob.addListener(this);
     addAndMakeVisible(HIFKnob);
-    HIFKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.8f, 0.152f, 0.164f, 1.0f)); //fixed thumb color red
+    HIFKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     HMFKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     HMFKnob.setRange(0.0f, 1.0f);
@@ -189,7 +191,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     HMFKnob.setDoubleClickReturnValue(true, 0.5);
     HMFKnob.addListener(this);
     addAndMakeVisible(HMFKnob);
-    HMFKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.1f, 0.63f, 0.1f, 1.0f)); //fixed thumb color green
+    HMFKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     LMFKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     LMFKnob.setRange(0.0f, 1.0f);
@@ -197,7 +199,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     LMFKnob.setDoubleClickReturnValue(true, 0.5);
     LMFKnob.addListener(this);
     addAndMakeVisible(LMFKnob);
-    LMFKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.078f, 0.466f, 0.7f, 1.0f)); //fixed thumb color blue
+    LMFKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     BSFKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     BSFKnob.setRange(0.0f, 1.0f);
@@ -205,7 +207,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     BSFKnob.setDoubleClickReturnValue(true, 0.5);
     BSFKnob.addListener(this);
     addAndMakeVisible(BSFKnob);
-    BSFKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.513f, 0.27f, 0.153f, 1.0f)); //fixed thumb color brown
+    BSFKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     THRKnob.setSliderStyle(juce::Slider::LinearHorizontal);
     THRKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
@@ -214,7 +216,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     THRKnob.setDoubleClickReturnValue(true, 1.0);
     THRKnob.addListener(this);
     addAndMakeVisible(THRKnob);
-    THRKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.0f, 0.0f, 0.0f, 1.0f)); //fixed thumb color black for blinkenlight
+    THRKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     ATKKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     ATKKnob.setRange(0.0f, 1.0f);
@@ -222,7 +224,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     ATKKnob.setDoubleClickReturnValue(true, 0.384);
     ATKKnob.addListener(this);
     addAndMakeVisible(ATKKnob);
-    ATKKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.0f, 0.72f, 0.72f, 1.0f)); //fixed thumb color cyan
+    ATKKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     RLSKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     RLSKnob.setRange(0.0f, 1.0f);
@@ -230,7 +232,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     RLSKnob.setDoubleClickReturnValue(true, 0.618);
     RLSKnob.addListener(this);
     addAndMakeVisible(RLSKnob);
-    RLSKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.0f, 0.72f, 0.72f, 1.0f)); //fixed thumb color cyan
+    RLSKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     RATKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     RATKnob.setRange(0.0f, 1.0f);
@@ -238,7 +240,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     RATKnob.setDoubleClickReturnValue(true, 1.0);
     RATKnob.addListener(this);
     addAndMakeVisible(RATKnob);
-    RATKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.1f, 0.63f, 0.1f, 1.0f)); //fixed thumb color green
+    RATKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     TRMKnob.setSliderStyle(juce::Slider::LinearHorizontal);
     TRMKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
@@ -247,7 +249,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     TRMKnob.setDoubleClickReturnValue(true, 0.5);
     TRMKnob.addListener(this);
     addAndMakeVisible(TRMKnob);
-    TRMKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.0f, 0.0f, 0.0f, 1.0f)); //fixed thumb color black for blinkenlight
+    TRMKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     MDEKnob.setSliderStyle(juce::Slider::LinearHorizontal);
     MDEKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
@@ -256,7 +258,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     MDEKnob.setDoubleClickReturnValue(true, 0.5);
     MDEKnob.addListener(this);
     addAndMakeVisible(MDEKnob);
-    MDEKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.35f, 0.0f, 0.5f, 1.0f)); //fixed thumb color deep purple
+    MDEKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     DISKnob.setSliderStyle(juce::Slider::LinearHorizontal);
     DISKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
@@ -265,7 +267,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     DISKnob.setDoubleClickReturnValue(true, 0.25); //this is showing equal parts peak and slew, for preference
     DISKnob.addListener(this);
     addAndMakeVisible(DISKnob);
-    DISKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.35f, 0.0f, 0.5f, 1.0f)); //fixed thumb color deep purple
+    DISKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     SMOKnob.setSliderStyle(juce::Slider::LinearHorizontal);
     SMOKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
@@ -274,7 +276,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     SMOKnob.setDoubleClickReturnValue(true, 0.5);
     SMOKnob.addListener(this);
     addAndMakeVisible(SMOKnob);
-    SMOKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.35f, 0.0f, 0.5f, 1.0f)); //fixed thumb color deep purple
+    SMOKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     MORKnob.setSliderStyle(juce::Slider::LinearHorizontal);
     MORKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
@@ -283,7 +285,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     MORKnob.setDoubleClickReturnValue(true, 0.01);
     MORKnob.addListener(this);
     addAndMakeVisible(MORKnob);
-    MORKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.0f, 0.0f, 0.0f, 1.0f)); //fixed thumb color black for blinkenlight
+    MORKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     PANKnob.setSliderStyle(juce::Slider::LinearHorizontal);
     PANKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
@@ -292,7 +294,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     PANKnob.setDoubleClickReturnValue(true, 0.5);
     PANKnob.addListener(this);
     addAndMakeVisible(PANKnob);
-    PANKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.35f, 0.0f, 0.5f, 1.0f)); //fixed thumb color deep purple
+    PANKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     LOPKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     LOPKnob.setRange(0.0f, 1.0f);
@@ -300,7 +302,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     LOPKnob.setDoubleClickReturnValue(true, 1.0);
     LOPKnob.addListener(this);
     addAndMakeVisible(LOPKnob);
-    LOPKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.91f, 0.93f, 0.0f, 1.0f)); //fixed thumb color yellow
+    LOPKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     LPQKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     LPQKnob.setRange(0.0f, 1.0f);
@@ -308,7 +310,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     LPQKnob.setDoubleClickReturnValue(true, 0.0);
     LPQKnob.addListener(this);
     addAndMakeVisible(LPQKnob);
-    LPQKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.91f, 0.93f, 0.0f, 1.0f)); //fixed thumb color yellow
+    LPQKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     HIPKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     HIPKnob.setRange(0.0f, 1.0f);
@@ -316,7 +318,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     HIPKnob.setDoubleClickReturnValue(true, 0.0);
     HIPKnob.addListener(this);
     addAndMakeVisible(HIPKnob);
-    HIPKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.91f, 0.93f, 0.0f, 1.0f)); //fixed thumb color yellow
+    HIPKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     HPQKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     HPQKnob.setRange(0.0f, 1.0f);
@@ -324,7 +326,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     HPQKnob.setDoubleClickReturnValue(true, 0.0);
     HPQKnob.addListener(this);
     addAndMakeVisible(HPQKnob);
-    HPQKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.91f, 0.93f, 0.0f, 1.0f)); //fixed thumb color yellow
+    HPQKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     FADKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     FADKnob.setRange(0.0f, 1.0f);
@@ -332,7 +334,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     FADKnob.setDoubleClickReturnValue(true, 1.0);
     FADKnob.addListener(this);
     addAndMakeVisible(FADKnob);
-    FADKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.0f, 0.0f, 0.0f, 1.0f)); //fixed thumb color black for blinkenlight
+    FADKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
     // Custom Edition interaction refinement: expose the native parameter value while dragging.
     // Values remain normalized 0-1 because the original DSP does not expose conventional units
@@ -370,11 +372,11 @@ void PluginEditor::paint (juce::Graphics& g)
             g.setFillType(juce::FillType(hostTrackColour)); g.setOpacity(airwindowsLookAndFeel.applyTrackColour);
         }
         airwindowsLookAndFeel.setColour(juce::ResizableWindow::backgroundColourId, airwindowsLookAndFeel.defaultColour.interpolatedWith (hostTrackColour, airwindowsLookAndFeel.applyTrackColour));
-        airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, airwindowsLookAndFeel.defaultColour.interpolatedWith (hostTrackColour, airwindowsLookAndFeel.applyTrackColour));
+        airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
         if (airwindowsLookAndFeel.useToneColor) {
             g.fillAll (meter.backdropColour);
             airwindowsLookAndFeel.setColour(juce::ResizableWindow::backgroundColourId, meter.backdropColour);
-            airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, meter.backdropColour);
+            airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
         } else {
             g.fillAll (airwindowsLookAndFeel.defaultColour);
         }
@@ -390,7 +392,7 @@ void PluginEditor::paint (juce::Graphics& g)
         }
         airwindowsLookAndFeel.defaultColour = juce::Colour::fromRGBA(airwindowsLookAndFeel.blurImage.getPixelAt(1,1).getRed(),airwindowsLookAndFeel.blurImage.getPixelAt(1,1).getGreen(),airwindowsLookAndFeel.blurImage.getPixelAt(1,1).getBlue(),1.0);
         airwindowsLookAndFeel.setColour(juce::ResizableWindow::backgroundColourId, airwindowsLookAndFeel.defaultColour);
-        airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, airwindowsLookAndFeel.defaultColour);
+        airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     } //find the color of the background tile or image, if there is one. Please use low-contrast stuff, but I'm not your mom :)
     
     g.setFont(juce::FontOptions(airwindowsLookAndFeel.newFont, g.getCurrentFont().getHeight(), 0));
@@ -1336,10 +1338,10 @@ void PluginEditor::idle()
                 meter.outputB *= meter.outputMin;
                 //we're doing the tone color as the backdrop for the full meter, as a gradient. Good way to have it take up a larger screen area
                 
-                TRMKnob.setColour(juce::Slider::thumbColourId, juce::Colour::fromFloatRGBA (meter.blinkenInput*airwindowsLookAndFeel.LEDColour.getFloatRed(), meter.blinkenInput*airwindowsLookAndFeel.LEDColour.getFloatGreen(), meter.blinkenInput*airwindowsLookAndFeel.LEDColour.getFloatBlue(), 1.0f));
-                THRKnob.setColour(juce::Slider::thumbColourId, juce::Colour::fromFloatRGBA (meter.blinkenComp*airwindowsLookAndFeel.LEDColour.getFloatRed(), meter.blinkenComp*airwindowsLookAndFeel.LEDColour.getFloatGreen(), meter.blinkenComp*airwindowsLookAndFeel.LEDColour.getFloatBlue(), 1.0f));
-                MORKnob.setColour(juce::Slider::thumbColourId, juce::Colour::fromFloatRGBA (meter.blinkenTape*airwindowsLookAndFeel.LEDColour.getFloatRed(), meter.blinkenTape*airwindowsLookAndFeel.LEDColour.getFloatGreen(), meter.blinkenTape*airwindowsLookAndFeel.LEDColour.getFloatBlue(), 1.0f));
-                FADKnob.setColour(juce::Slider::thumbColourId, juce::Colour::fromFloatRGBA (meter.blinkenOutput*airwindowsLookAndFeel.LEDColour.getFloatRed(), meter.blinkenOutput*airwindowsLookAndFeel.LEDColour.getFloatGreen(), meter.blinkenOutput*airwindowsLookAndFeel.LEDColour.getFloatBlue(), 1.0f));
+                TRMKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
+                THRKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
+                MORKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
+                FADKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
                 //User color LEDS are done like this: choose the same meter.data selection for each, and then the color will always be the user color
                 //for an RGB or specified color blinken-knob, we don't reference user color, instead we just use the multiple meter.data directly without bringing in LEDColour
                 //here is where we can make any control's thumb be a continuous blinkenlight with any value in meter. It runs at about 24fps.
