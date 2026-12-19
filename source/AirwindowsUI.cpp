@@ -164,18 +164,60 @@ void AirwindowsLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, i
         g.drawLine (p1.x, p1.y, p2.x, p2.y, i == 5 ? 1.7f : 1.0f);
     }
 
-    // Warm illuminated pointer with a restrained metallic centre cap.
-    const float pointerRadius = radius * 0.68f;
+    // Tapered amber pointer with a soft shadow and a fine illuminated spine.
+    const float pointerRadius = radius * 0.69f;
     const juce::Point<float> pointer (centre.x + std::cos(angle - juce::MathConstants<float>::halfPi) * pointerRadius,
                                       centre.y + std::sin(angle - juce::MathConstants<float>::halfPi) * pointerRadius);
-    g.setColour (amber.withAlpha(0.18f));
-    g.drawLine (centre.x, centre.y, pointer.x, pointer.y, juce::jmax(4.0f, radius * 0.16f));
+    const juce::Point<float> direction ((pointer.x - centre.x) / pointerRadius,
+                                        (pointer.y - centre.y) / pointerRadius);
+    const juce::Point<float> normal (-direction.y, direction.x);
+    const auto base = centre + direction * (radius * 0.12f);
+    const auto tip = centre + direction * (pointerRadius * 0.94f);
+    juce::Path needleShadow;
+    needleShadow.addQuadrilateral(base.x + normal.x * radius * 0.075f + 0.8f,
+                                  base.y + normal.y * radius * 0.075f + 0.8f,
+                                  base.x - normal.x * radius * 0.075f + 0.8f,
+                                  base.y - normal.y * radius * 0.075f + 0.8f,
+                                  tip.x + normal.x * radius * 0.018f + 0.8f,
+                                  tip.y + normal.y * radius * 0.018f + 0.8f,
+                                  tip.x - normal.x * radius * 0.018f + 0.8f,
+                                  tip.y - normal.y * radius * 0.018f + 0.8f);
+    g.setColour (juce::Colours::black.withAlpha(0.52f));
+    g.fillPath (needleShadow);
+    juce::Path needle;
+    needle.addQuadrilateral(base.x + normal.x * radius * 0.065f,
+                            base.y + normal.y * radius * 0.065f,
+                            base.x - normal.x * radius * 0.065f,
+                            base.y - normal.y * radius * 0.065f,
+                            tip.x - normal.x * radius * 0.012f,
+                            tip.y - normal.y * radius * 0.012f,
+                            tip.x + normal.x * radius * 0.012f,
+                            tip.y + normal.y * radius * 0.012f);
+    juce::ColourGradient needleGradient (juce::Colour(0xffffd18a), base.x, base.y,
+                                         juce::Colour(0xffc47735), tip.x, tip.y, false);
+    needleGradient.addColour(0.58, amber);
+    g.setGradientFill(needleGradient);
+    g.fillPath(needle);
+    g.setColour (juce::Colours::white.withAlpha(0.62f));
+    g.drawLine (base.x + normal.x * radius * 0.018f, base.y + normal.y * radius * 0.018f,
+                tip.x, tip.y, juce::jmax(0.65f, radius * 0.018f));
+
+    // Three-piece machined hub: dark socket, champagne collar, warm centre pin.
+    const auto hubOuter = dial.withSizeKeepingCentre(radius * 0.29f, radius * 0.29f);
+    const auto hubInner = dial.withSizeKeepingCentre(radius * 0.205f, radius * 0.205f);
+    const auto hubCore = dial.withSizeKeepingCentre(radius * 0.115f, radius * 0.115f);
+    g.setColour (juce::Colours::black.withAlpha(0.72f));
+    g.fillEllipse (hubOuter.translated(0.0f, radius * 0.025f));
+    g.setColour (juce::Colour(0xffd5b77d));
+    g.fillEllipse (hubOuter);
+    g.setColour (juce::Colour(0xff6b5435));
+    g.drawEllipse (hubOuter, juce::jmax(0.7f, radius * 0.018f));
+    g.setColour (juce::Colour(0xff34383b));
+    g.fillEllipse (hubInner);
     g.setColour (amber);
-    g.drawLine (centre.x, centre.y, pointer.x, pointer.y, juce::jmax(1.8f, radius * 0.075f));
-    g.setColour (brass);
-    g.fillEllipse (dial.withSizeKeepingCentre(radius * 0.22f, radius * 0.22f));
-    g.setColour (ivory.withAlpha(0.85f));
-    g.drawEllipse (dial.withSizeKeepingCentre(radius * 0.22f, radius * 0.22f), 0.8f);
+    g.fillEllipse (hubCore);
+    g.setColour (juce::Colours::white.withAlpha(0.58f));
+    g.drawEllipse (hubCore, 0.65f);
 
     g.setFont (juce::FontOptions(juce::jmax(12.5f, labelHeight * 0.82f), juce::Font::bold));
     g.setColour (ivory);
