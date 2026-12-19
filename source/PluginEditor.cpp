@@ -287,6 +287,14 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     addAndMakeVisible(MORKnob);
     MORKnob.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     
+    // Custom Edition: use compact rotary controls in the character bank so
+    // six parameters remain individually legible in the narrow lower panel.
+    TRMKnob.setSliderStyle(juce::Slider::Rotary);
+    MDEKnob.setSliderStyle(juce::Slider::Rotary);
+    DISKnob.setSliderStyle(juce::Slider::Rotary);
+    SMOKnob.setSliderStyle(juce::Slider::Rotary);
+    MORKnob.setSliderStyle(juce::Slider::Rotary);
+    PANKnob.setSliderStyle(juce::Slider::Rotary);
     PANKnob.setSliderStyle(juce::Slider::LinearHorizontal);
     PANKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     PANKnob.setRange(0.0f, 1.0f);
@@ -919,6 +927,32 @@ void PluginEditor::resized()
             FADKnob.setColour(juce::Slider::backgroundColourId, juce::Colour().fromFloatRGBA(0.5f+(panelMax*0.3f), 0.0f, 0.0f, 1.0f));
             FADKnob.setBounds(area.getProportion(juce::Rectangle{(offsetX+(pX*S1x))/area.getWidth(), (offsetY+(pY*S1y))/area.getHeight(), (pX*hugeKnob)/area.getWidth(), (pY*hugeKnob)/area.getHeight()}));
         } //1h-8w
+        // Reflow the six Console / Character controls into a compact 2 x 3
+        // rotary bank. The previous narrow vertical slider stack caused labels
+        // and controls to collide at the common portrait plugin size.
+        if (aspectRatio < 1.0f)
+        {
+            auto characterBounds = TRMKnob.getBounds()
+                .getUnion(MDEKnob.getBounds()).getUnion(DISKnob.getBounds())
+                .getUnion(SMOKnob.getBounds()).getUnion(MORKnob.getBounds())
+                .getUnion(PANKnob.getBounds()).reduced(2);
+            const int gapX = 3;
+            const int gapY = 2;
+            const int cellW = (characterBounds.getWidth() - gapX) / 2;
+            const int cellH = (characterBounds.getHeight() - (2 * gapY)) / 3;
+            juce::Slider* characterControls[] = {
+                &TRMKnob, &MDEKnob, &DISKnob, &SMOKnob, &MORKnob, &PANKnob
+            };
+            for (int i = 0; i < 6; ++i)
+            {
+                const int col = i % 2;
+                const int row = i / 2;
+                characterControls[i]->setBounds(
+                    characterBounds.getX() + col * (cellW + gapX),
+                    characterBounds.getY() + row * (cellH + gapY),
+                    cellW, cellH);
+            }
+        }
     } //above only draws when size is not meter-only size
 }
 
