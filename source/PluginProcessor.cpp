@@ -839,6 +839,8 @@ void PluginProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
             double rectifiedR = fabs(inputSampleR);
             if (rectifiedL > peakLeft) peakLeft = rectifiedL;
             if (rectifiedR > peakRight) peakRight = rectifiedR;
+            rmsSumSquaresLeft += inputSampleL * inputSampleL;
+            rmsSumSquaresRight += inputSampleR * inputSampleR;
             windowCount++;
             zeroLeft += zeroCrossScale;
             if (longestZeroLeft < zeroLeft) longestZeroLeft = zeroLeft;
@@ -912,6 +914,9 @@ void PluginProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
         msg.what = AudioToUIMessage::SLEW_RIGHT; msg.newValue = (float)slewRight; audioToUI.push(msg);
         msg.what = AudioToUIMessage::PEAK_LEFT; msg.newValue = (float)sqrt(peakLeft); audioToUI.push(msg);
         msg.what = AudioToUIMessage::PEAK_RIGHT; msg.newValue = (float)sqrt(peakRight); audioToUI.push(msg);
+        const double rmsDivisor = juce::jmax(1, windowCount);
+        msg.what = AudioToUIMessage::RMS_LEFT; msg.newValue = (float)sqrt(rmsSumSquaresLeft / rmsDivisor); audioToUI.push(msg);
+        msg.what = AudioToUIMessage::RMS_RIGHT; msg.newValue = (float)sqrt(rmsSumSquaresRight / rmsDivisor); audioToUI.push(msg);
         msg.what = AudioToUIMessage::ZERO_LEFT; msg.newValue = (float)longestZeroLeft; audioToUI.push(msg);
         msg.what = AudioToUIMessage::ZERO_RIGHT; msg.newValue = (float)longestZeroRight; audioToUI.push(msg);
         msg.what = AudioToUIMessage::BLINKEN_INPUT; msg.newValue = (float)cbrt(maxTrim); audioToUI.push(msg);
@@ -924,6 +929,8 @@ void PluginProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
         slewRight = 0.0;
         peakLeft = 0.0;
         peakRight = 0.0;
+        rmsSumSquaresLeft = 0.0;
+        rmsSumSquaresRight = 0.0;
         zeroLeft = 0.0;
         zeroRight = 0.0;
         longestZeroLeft = 0.0;
@@ -1534,6 +1541,8 @@ void PluginProcessor::processBlock (juce::AudioBuffer<double>& buffer, juce::Mid
             double rectifiedR = fabs(inputSampleR);
             if (rectifiedL > peakLeft) peakLeft = rectifiedL;
             if (rectifiedR > peakRight) peakRight = rectifiedR;
+            rmsSumSquaresLeft += inputSampleL * inputSampleL;
+            rmsSumSquaresRight += inputSampleR * inputSampleR;
             windowCount++;
             zeroLeft += zeroCrossScale;
             if (longestZeroLeft < zeroLeft) longestZeroLeft = zeroLeft;
@@ -1606,6 +1615,9 @@ void PluginProcessor::processBlock (juce::AudioBuffer<double>& buffer, juce::Mid
         msg.what = AudioToUIMessage::SLEW_RIGHT; msg.newValue = (float)slewRight; audioToUI.push(msg);
         msg.what = AudioToUIMessage::PEAK_LEFT; msg.newValue = (float)sqrt(peakLeft); audioToUI.push(msg);
         msg.what = AudioToUIMessage::PEAK_RIGHT; msg.newValue = (float)sqrt(peakRight); audioToUI.push(msg);
+        const double rmsDivisor = juce::jmax(1, windowCount);
+        msg.what = AudioToUIMessage::RMS_LEFT; msg.newValue = (float)sqrt(rmsSumSquaresLeft / rmsDivisor); audioToUI.push(msg);
+        msg.what = AudioToUIMessage::RMS_RIGHT; msg.newValue = (float)sqrt(rmsSumSquaresRight / rmsDivisor); audioToUI.push(msg);
         msg.what = AudioToUIMessage::ZERO_LEFT; msg.newValue = (float)longestZeroLeft; audioToUI.push(msg);
         msg.what = AudioToUIMessage::ZERO_RIGHT; msg.newValue = (float)longestZeroRight; audioToUI.push(msg);
         msg.what = AudioToUIMessage::BLINKEN_INPUT; msg.newValue = (float)cbrt(maxTrim); audioToUI.push(msg);
@@ -1618,6 +1630,8 @@ void PluginProcessor::processBlock (juce::AudioBuffer<double>& buffer, juce::Mid
         slewRight = 0.0;
         peakLeft = 0.0;
         peakRight = 0.0;
+        rmsSumSquaresLeft = 0.0;
+        rmsSumSquaresRight = 0.0;
         zeroLeft = 0.0;
         zeroRight = 0.0;
         longestZeroLeft = 0.0;
