@@ -1344,7 +1344,9 @@ void PluginEditor::idle()
                 break; //this can grab the knobs away from the user! Should cause the knob to repaint, too.
                 
             case PluginProcessor::AudioToUIMessage::PEAK_LEFT: meter.pushPeakL(msg.newValue); lastPeakLeft = msg.newValue; customStereoMeter.setPeakLevels(lastPeakLeft, lastPeakRight); break;
-            case PluginProcessor::AudioToUIMessage::PEAK_RIGHT: meter.pushPeakR(msg.newValue); lastPeakRight = msg.newValue; customStereoMeter.setPeakLevels(lastPeakLeft, lastPeakRight); break;
+            case PluginProcessor::AudioToUIMessage::PEAK_RIGHT: meter.pushPeakR(msg.newValue); lastPeakRight = msg.newValue; break;
+            case PluginProcessor::AudioToUIMessage::RMS_LEFT: lastRmsLeft = msg.newValue; customStereoMeter.setRmsLevels(lastRmsLeft, lastRmsRight); break;
+            case PluginProcessor::AudioToUIMessage::RMS_RIGHT: lastRmsRight = msg.newValue; customStereoMeter.setRmsLevels(lastRmsLeft, lastRmsRight); break;
             case PluginProcessor::AudioToUIMessage::SLEW_LEFT: meter.pushSlewL(msg.newValue); break;
             case PluginProcessor::AudioToUIMessage::SLEW_RIGHT: meter.pushSlewR(msg.newValue); break;
             case PluginProcessor::AudioToUIMessage::ZERO_LEFT: meter.pushZeroL(msg.newValue); break;
