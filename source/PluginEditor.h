@@ -174,6 +174,7 @@ private:
     AirwindowsLookAndFeel airwindowsLookAndFeel;
     AirwindowsMeter meter;
     CustomStereoMeter customStereoMeter;
+    juce::Image customFaceplate;
     float lastPeakLeft = 0.0f;
     float lastPeakRight = 0.0f;
     float lastRmsLeft = 0.0f;
