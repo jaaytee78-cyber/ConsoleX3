@@ -85,21 +85,31 @@ public:
 private:
     void timerCallback() override
     {
-        // Some hosts suspend processBlock immediately when transport stops.
-        // If no fresh RMS samples arrive, release the meter towards silence.
+        // Hosts differ in how they behave when transport stops: some send
+        // silent blocks, while others suspend processBlock completely.
+        // Start the normal analogue return when RMS updates go stale.
         const auto now = juce::Time::getMillisecondCounter();
-        if (now - lastRmsUpdateMs > 150u)
+        const auto silenceAgeMs = now - lastRmsUpdateMs;
+        const bool updatesStale = silenceAgeMs > 150u;
+        if (updatesStale)
         {
             target[0] = 0.0f;
             target[1] = 0.0f;
         }
 
-        for(int i=0;i<2;++i)
+        for (int i = 0; i < 2; ++i)
         {
-            // Approximate analogue VU movement: slower rise, controlled return.
+            // Smooth VU-style attack and release while signal updates continue
+            // or during the initial release after transport stops.
             const float speed = target[i] > needle[i] ? 0.18f : 0.055f;
             needle[i] += (target[i] - needle[i]) * speed;
-            if (target[i] == 0.0f && needle[i] < 0.0005f)
+
+            // A suspended host can leave the GUI without any further audio
+            // callbacks. Guarantee a true resting position rather than
+            // allowing a tiny residual value to remain indefinitely.
+            if (updatesStale && silenceAgeMs > 1800u)
+                needle[i] = 0.0f;
+            else if (target[i] == 0.0f && needle[i] < 0.0005f)
                 needle[i] = 0.0f;
         }
         repaint();
