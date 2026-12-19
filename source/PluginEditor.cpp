@@ -295,7 +295,7 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     SMOKnob.setSliderStyle(juce::Slider::Rotary);
     MORKnob.setSliderStyle(juce::Slider::Rotary);
     PANKnob.setSliderStyle(juce::Slider::Rotary);
-    PANKnob.setSliderStyle(juce::Slider::LinearHorizontal);
+    // Pan remains rotary in the Custom Edition Character control bank.
     PANKnob.setTextBoxStyle(juce::Slider::NoTextBox, false, 100, 20);
     PANKnob.setRange(0.0f, 1.0f);
     PANKnob.setValue(processorRef.params[PluginProcessor::KNOBPAN]->get(), juce::NotificationType::dontSendNotification);
