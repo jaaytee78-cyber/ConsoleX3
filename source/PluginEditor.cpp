@@ -927,33 +927,31 @@ void PluginEditor::resized()
             FADKnob.setColour(juce::Slider::backgroundColourId, juce::Colour().fromFloatRGBA(0.5f+(panelMax*0.3f), 0.0f, 0.0f, 1.0f));
             FADKnob.setBounds(area.getProportion(juce::Rectangle{(offsetX+(pX*S1x))/area.getWidth(), (offsetY+(pY*S1y))/area.getHeight(), (pX*hugeKnob)/area.getWidth(), (pY*hugeKnob)/area.getHeight()}));
         } //1h-8w
-        // Reflow the six Console / Character controls into a compact 2 x 3
-        // rotary bank. The previous narrow vertical slider stack caused labels
-        // and controls to collide at the common portrait plugin size.
-        // Use the actual gap between the Filters and Output banks. The old
-        // control-union bounds were inherited from the narrow legacy vertical
-        // stack, and the aspect-ratio gate failed at the near-square host size.
-        // This layout is deliberately applied at every supported editor size.
+        // Dedicated lower-bank Character layout: three columns by two rows.
+        // This keeps the bank below the EQ row and gives every control a readable
+        // hit area without extending beyond the editor's bottom edge.
         {
             const int left = LPQKnob.getRight() + 8;
             const int right = FADKnob.getX() - 8;
-            const int top = THRKnob.getY() - 64;
-            const int bottom = std::max(FADKnob.getBottom(), LPQKnob.getBottom()) + 42;
+            const int top = std::max(THRKnob.getY(), HIPKnob.getY()) + 2;
+            const int bottom = area.getBottom() - 3;
             juce::Rectangle<int> characterBounds(left, top,
                 std::max(1, right - left), std::max(1, bottom - top));
-            characterBounds = characterBounds.reduced(2, 2);
+            characterBounds = characterBounds.reduced(2, 1);
 
-            const int gapX = 5;
-            const int gapY = 5;
-            const int cellW = std::max(1, (characterBounds.getWidth() - gapX) / 2);
-            const int cellH = std::max(1, (characterBounds.getHeight() - (2 * gapY)) / 3);
+            const int columns = 3;
+            const int rows = 2;
+            const int gapX = 3;
+            const int gapY = 2;
+            const int cellW = std::max(1, (characterBounds.getWidth() - (columns - 1) * gapX) / columns);
+            const int cellH = std::max(1, (characterBounds.getHeight() - (rows - 1) * gapY) / rows);
             juce::Slider* characterControls[] = {
                 &TRMKnob, &MDEKnob, &DISKnob, &SMOKnob, &MORKnob, &PANKnob
             };
             for (int i = 0; i < 6; ++i)
             {
-                const int col = i % 2;
-                const int row = i / 2;
+                const int col = i % columns;
+                const int row = i / columns;
                 characterControls[i]->setBounds(
                     characterBounds.getX() + col * (cellW + gapX),
                     characterBounds.getY() + row * (cellH + gapY),
