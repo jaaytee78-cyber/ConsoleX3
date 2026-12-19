@@ -17,9 +17,16 @@ public:
         constexpr float referenceDb = -18.0f;
         constexpr float displayFloorVu = -20.0f;
         constexpr float displayRangeVu = 23.0f;
+        // Treat very low-level residual noise as silence. Without this gate,
+        // a host can keep refreshing the RMS target with tiny values after
+        // playback stops, preventing the stale-update fallback from engaging.
+        constexpr float silenceThreshold = 0.001f; // -60 dBFS RMS
         const auto toPosition = [=](float rms)
         {
-            const float dbfs = 20.0f * std::log10(juce::jmax(rms, 1.0e-6f));
+            if (!std::isfinite(rms) || rms <= silenceThreshold)
+                return 0.0f;
+
+            const float dbfs = 20.0f * std::log10(rms);
             const float vu = dbfs - referenceDb;
             return juce::jlimit(0.0f, 1.0f, (vu - displayFloorVu) / displayRangeVu);
         };
