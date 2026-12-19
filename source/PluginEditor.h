@@ -16,7 +16,7 @@ public:
         // IEC-style VU reference: 0 VU corresponds to -18 dBFS RMS.
         constexpr float referenceDb = -18.0f;
         constexpr float displayFloorVu = -20.0f;
-        constexpr float displayRangeVu = 23.0f;
+        constexpr float displayRangeVu = 20.0f;
         // Treat very low-level residual noise as silence. Without this gate,
         // a host can keep refreshing the RMS target with tiny values after
         // playback stops, preventing the stale-update fallback from engaging.
