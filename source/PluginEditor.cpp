@@ -513,6 +513,37 @@ void PluginEditor::paint (juce::Graphics& g)
     g.setOpacity(0.618f); g.drawRect(1, 1, getLocalBounds().getWidth()-2, getLocalBounds().getHeight()-2);
     g.setOpacity(1.000f); g.drawRect(0, 0, getLocalBounds().getWidth(), getLocalBounds().getHeight());
 
+    // Custom Edition control-bank framing. Bounds are derived from the live controls,
+    // so the panels follow the existing responsive layout at every aspect ratio.
+    auto drawControlBank = [&g](juce::Rectangle<int> bounds, const juce::String& title)
+    {
+        if (bounds.isEmpty()) return;
+        auto panel = bounds.toFloat().expanded(5.0f, 7.0f);
+        g.setColour(juce::Colour(0xff171a1c).withAlpha(0.76f));
+        g.fillRoundedRectangle(panel, 5.0f);
+        g.setColour(juce::Colour(0xff806b49).withAlpha(0.78f));
+        g.drawRoundedRectangle(panel, 5.0f, 1.0f);
+        auto tag = panel.removeFromTop(13.0f).reduced(7.0f, 0.0f);
+        g.setColour(juce::Colour(0xffc9ad79));
+        g.setFont(juce::FontOptions(9.0f, juce::Font::bold));
+        g.drawText(title, tag.toNearestInt(), juce::Justification::centredLeft, false);
+    };
+    auto boundsOf = [](std::initializer_list<juce::Component*> controls)
+    {
+        juce::Rectangle<int> result;
+        for (auto* control : controls)
+            if (control != nullptr && control->isVisible())
+                result = result.isEmpty() ? control->getBounds() : result.getUnion(control->getBounds());
+        return result;
+    };
+    drawControlBank(boundsOf({ &HIGKnob, &HIFKnob, &HMGKnob, &HMFKnob,
+                               &LMGKnob, &LMFKnob, &BSGKnob, &BSFKnob }), "TONE / FOUR-BAND EQ");
+    drawControlBank(boundsOf({ &THRKnob, &ATKKnob, &RLSKnob, &RATKnob }), "DYNAMICS");
+    drawControlBank(boundsOf({ &HIPKnob, &LOPKnob, &HPQKnob, &LPQKnob }), "FILTERS");
+    drawControlBank(boundsOf({ &TRMKnob, &MDEKnob, &DISKnob, &SMOKnob,
+                               &MORKnob, &PANKnob }), "CONSOLE / CHARACTER");
+    drawControlBank(boundsOf({ &FADKnob }), "OUTPUT");
+
     // Custom Edition faceplate: restrained champagne pinstripe and dark inner gasket.
     // This is purely visual; the meter and all parameter controls remain untouched.
     const auto face = getLocalBounds().toFloat().reduced(5.0f);
