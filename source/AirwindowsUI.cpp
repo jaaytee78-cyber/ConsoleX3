@@ -85,67 +85,66 @@ void AirwindowsLookAndFeel::drawLinearSlider (juce::Graphics& g, int x, int y, i
 }
 
 
-void AirwindowsLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height, float sliderPos, const float rotaryStartAngle, const float rotaryEndAngle, juce::Slider& slider) {
-    float tilt = (slider.findColour (juce::Slider::backgroundColourId).getFloatRed()-0.5f)*1.236f;
-    auto textbounds = juce::Rectangle<int> (x, y, width, height).toFloat();
-    auto bounds = textbounds; bounds.removeFromBottom(4.0f+(height*0.12f)+(height*tilt*tilt*0.12f)+(height*tilt*fabs(tilt)*0.12f)); bounds.reduce(1.0f, 1.0f);
-    float scaleHeight = 1.0f-(fabs(tilt)); //proportion of vertical height relative to horizontal
-    float trimscaleHeight = scaleHeight + (tilt*0.05f);
-    float radius = bounds.getWidth()*0.5f; if (radius > (bounds.getHeight()/scaleHeight)*0.5f) radius = (bounds.getHeight()/scaleHeight)*0.5f;
-    auto gradientSquare = juce::Rectangle<float>((float)bounds.getCentreX()-radius, (float)bounds.getCentreY()-(radius*(float)sqrt(scaleHeight)), radius*2.0f, radius*(float)sqrt(trimscaleHeight)*2.0f).toFloat();
-    auto square = juce::Rectangle<float>((float)bounds.getCentreX()-radius, (float)bounds.getCentreY()-(radius*scaleHeight), radius*2.0f, radius*trimscaleHeight*2.0f).toFloat();
-    float toAngle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
-    float bevelW = (float)sqrt(radius*0.5f)*1.618f;
-    float lineW = (float)sqrt(bevelW)*0.52f;
-    //basic variables we'll be using for our controls
-    
-    juce::ColourGradient cg = juce::ColourGradient(juce::Colours::white, gradientSquare.getTopLeft(), juce::Colours::black, gradientSquare.getBottomRight(),false);
-    cg.addColour(0.2f, juce::Colours::white); cg.addColour(0.618f, juce::Colours::transparentBlack); cg.addColour(0.9f, juce::Colours::black); cg.isRadial = true;
-    g.setGradientFill(cg);
-    auto inset = square; inset.reduce(bevelW*0.25f, bevelW*0.25f); inset.removeFromTop(-bevelW*tilt*fabs(tilt+0.15f)*0.618f);
-    g.drawEllipse (inset, bevelW*0.5f);
-    cg = juce::ColourGradient(juce::Colours::transparentWhite, gradientSquare.getTopLeft(), juce::Colours::black, gradientSquare.getBottomRight(),false);
-    cg.addColour(0.0955f, juce::Colours::white); cg.addColour(0.382f, slider.findColour (juce::ResizableWindow::backgroundColourId)); cg.addColour(0.618f, slider.findColour (juce::ResizableWindow::backgroundColourId)); cg.isRadial = true;
-    g.setGradientFill(cg);
-    inset.reduce(bevelW*0.25f, bevelW*0.25f); inset.removeFromTop(-bevelW*tilt*fabs(tilt+0.15f)*0.618f);
-    g.drawEllipse (inset, bevelW*0.382f);
-    cg = juce::ColourGradient(juce::Colours::transparentWhite, gradientSquare.getTopLeft(), juce::Colours::transparentBlack, gradientSquare.getBottomRight(),false);
-    cg.addColour(0.04775f, juce::Colours::transparentWhite); cg.addColour(0.382f, slider.findColour (juce::ResizableWindow::backgroundColourId)); cg.addColour(0.618f, slider.findColour (juce::ResizableWindow::backgroundColourId)); cg.isRadial = true;
-    g.setGradientFill(cg);
-    inset.reduce(bevelW*0.382f, bevelW*0.382f); inset.removeFromTop(-bevelW*tilt*fabs(tilt+0.15f)*0.618f);
-    g.drawEllipse (inset, bevelW*0.618f); g.setColour (juce::Colours::black); g.drawEllipse (square, lineW);
-    //This is the outside circle of the knob, with the shading/highlighting that renders the 3D effect. Tilting of the knob is included
-    
-    g.setFont(juce::FontOptions(newFont, g.getCurrentFont().getHeight(), 0));
-    g.setFont ((((lineW+bevelW)*32.0f) / (float)g.getCurrentFont().getHeight()) + (tilt*0.25f));
-    auto padHeight = (sqrt(bevelW)*-2.0f) + ((bounds.getHeight())-(bounds.getWidth()*scaleHeight)) + (tilt*bevelW) + (fabs(tilt)*-bevelW); if (padHeight < 0.0) padHeight = 0.0;
-    textbounds.removeFromBottom(padHeight*0.618f);
-    g.setColour (findColour(juce::ResizableWindow::backgroundColourId).interpolatedWith (juce::Colours::white, 0.75f)); //highlight
-    g.drawFittedText(slider.getName(), juce::Rectangle<int>((int)(textbounds.getWidth()+lineW),(int)(textbounds.getHeight()+lineW)), juce::Justification::centredBottom, 1);
-    g.setColour (findColour(juce::ResizableWindow::backgroundColourId).interpolatedWith (juce::Colours::black, 0.75f)); //shadow
-    g.drawFittedText(slider.getName(), juce::Rectangle<int>((int)(textbounds.getWidth()-lineW),(int)(textbounds.getHeight()-lineW)), juce::Justification::centredBottom, 1);
-    g.setColour (findColour(juce::ResizableWindow::backgroundColourId).interpolatedWith (juce::Colours::black, 0.25f)); //text inside emboss
-    g.drawFittedText(slider.getName(), juce::Rectangle<int>((int)textbounds.getWidth(),(int)textbounds.getHeight()), juce::Justification::centredBottom, 1);
-    //This is the drawing of the text just under the knob, no matter what tilt setting is included and what the real bounding box is doing. That's why it's so tricky :)
-    
-    auto arcRadius = (radius-(bevelW*0.5f))*0.7f;
-    auto thumbWidth = pow(bevelW,1.618f)*0.7f;
-    juce::Point<float> thumbPoint (bounds.getCentreX()+(arcRadius*std::cos(toAngle-juce::MathConstants<float>::halfPi)),bounds.getCentreY()+(-tilt*bevelW)+(arcRadius*trimscaleHeight*std::sin(toAngle-juce::MathConstants<float>::halfPi)));
-    float thumbScale = 1.0f+(std::sin(toAngle-juce::MathConstants<float>::halfPi)*tilt*fabs(tilt)*0.5f);
-    square = juce::Rectangle<float> (thumbWidth*thumbScale, thumbWidth*trimscaleHeight*thumbScale).withCentre (thumbPoint);
-    gradientSquare = juce::Rectangle<float> (thumbWidth*trimscaleHeight*thumbScale, thumbWidth*thumbScale).withCentre (thumbPoint);
-    g.setColour (slider.findColour (juce::Slider::thumbColourId)); g.fillEllipse (square);
-    cg = juce::ColourGradient(juce::Colours::white, gradientSquare.getBottomRight(), juce::Colours::black, gradientSquare.getTopLeft(),false);
-    cg.addColour(0.191f, juce::Colours::white); cg.addColour(0.382f, slider.findColour (juce::Slider::thumbColourId)); cg.addColour(0.618f, slider.findColour (juce::Slider::thumbColourId)); cg.isRadial = true;
-    g.setGradientFill(cg);
-    inset = square; inset.reduce(bevelW*0.382f, bevelW*0.382f); inset.removeFromBottom(bevelW*tilt*fabs(tilt+0.15f)*0.125f);
-    g.drawEllipse (inset, bevelW*0.5f);
-    cg = juce::ColourGradient(juce::Colours::white, gradientSquare.getBottomRight(), juce::Colours::black, gradientSquare.getTopLeft(),false);
-    cg.addColour(0.0955f, juce::Colours::transparentWhite); cg.addColour(0.382f, slider.findColour (juce::Slider::thumbColourId)); cg.addColour(0.618f, slider.findColour (juce::Slider::thumbColourId)); cg.isRadial = true;
-    g.setGradientFill(cg);
-    inset.reduce(bevelW*0.125f, bevelW*0.125f); inset.removeFromBottom(bevelW*tilt*fabs(tilt+0.15f)*0.125f);
-    g.drawEllipse (inset, bevelW*0.5f); g.setColour (juce::Colours::black); g.drawEllipse (square, lineW);
-    //This is the thumb of the knob, also rendered on a tilt if needed, and allowing a custom color to the thumb
+void AirwindowsLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, int width, int height, float sliderPos, const float rotaryStartAngle, const float rotaryEndAngle, juce::Slider& slider)
+{
+    const auto bounds = juce::Rectangle<float>((float)x, (float)y, (float)width, (float)height);
+    const float labelHeight = juce::jmax(12.0f, bounds.getHeight() * 0.22f);
+    auto dial = bounds.withTrimmedBottom(labelHeight + 2.0f).reduced(3.0f);
+    const float radius = juce::jmax(4.0f, juce::jmin(dial.getWidth(), dial.getHeight()) * 0.43f);
+    const auto centre = dial.getCentre();
+    const float angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
+
+    const juce::Colour chassis (0xff25282b);
+    const juce::Colour brass (0xffb99a62);
+    const juce::Colour brassDark (0xff705a38);
+    const juce::Colour face (0xff34383b);
+    const juce::Colour ivory (0xffeee5d2);
+    const juce::Colour amber (0xffffb45b);
+
+    // Fine champagne bezel and recessed graphite dial.
+    g.setColour (juce::Colours::black.withAlpha(0.55f));
+    g.fillEllipse (dial.withSizeKeepingCentre(radius * 2.12f, radius * 2.12f).translated(0.0f, 1.5f));
+    g.setColour (brassDark);
+    g.fillEllipse (dial.withSizeKeepingCentre(radius * 2.08f, radius * 2.08f));
+    g.setColour (brass);
+    g.drawEllipse (dial.withSizeKeepingCentre(radius * 2.02f, radius * 2.02f), juce::jmax(1.0f, radius * 0.055f));
+    g.setColour (face);
+    g.fillEllipse (dial.withSizeKeepingCentre(radius * 1.88f, radius * 1.88f));
+    g.setColour (juce::Colour(0xff55595b));
+    g.drawEllipse (dial.withSizeKeepingCentre(radius * 1.88f, radius * 1.88f), juce::jmax(1.0f, radius * 0.035f));
+
+    // Ten engraved position marks around the control.
+    const float tickInner = radius * 0.78f;
+    const float tickOuter = radius * 0.91f;
+    for (int i = 0; i <= 10; ++i)
+    {
+        const float a = rotaryStartAngle + (rotaryEndAngle - rotaryStartAngle) * (float)i / 10.0f;
+        const juce::Point<float> p1 (centre.x + std::cos(a - juce::MathConstants<float>::halfPi) * tickInner,
+                                     centre.y + std::sin(a - juce::MathConstants<float>::halfPi) * tickInner);
+        const juce::Point<float> p2 (centre.x + std::cos(a - juce::MathConstants<float>::halfPi) * tickOuter,
+                                     centre.y + std::sin(a - juce::MathConstants<float>::halfPi) * tickOuter);
+        g.setColour (i == 5 ? ivory : brass.withAlpha(0.78f));
+        g.drawLine (p1.x, p1.y, p2.x, p2.y, i == 5 ? 1.7f : 1.0f);
+    }
+
+    // Warm illuminated pointer with a restrained metallic centre cap.
+    const float pointerRadius = radius * 0.68f;
+    const juce::Point<float> pointer (centre.x + std::cos(angle - juce::MathConstants<float>::halfPi) * pointerRadius,
+                                      centre.y + std::sin(angle - juce::MathConstants<float>::halfPi) * pointerRadius);
+    g.setColour (amber.withAlpha(0.18f));
+    g.drawLine (centre.x, centre.y, pointer.x, pointer.y, juce::jmax(4.0f, radius * 0.16f));
+    g.setColour (amber);
+    g.drawLine (centre.x, centre.y, pointer.x, pointer.y, juce::jmax(1.8f, radius * 0.075f));
+    g.setColour (brass);
+    g.fillEllipse (dial.withSizeKeepingCentre(radius * 0.22f, radius * 0.22f));
+    g.setColour (ivory.withAlpha(0.85f));
+    g.drawEllipse (dial.withSizeKeepingCentre(radius * 0.22f, radius * 0.22f), 0.8f);
+
+    g.setFont (juce::FontOptions(juce::jmax(10.0f, labelHeight * 0.62f), juce::Font::bold));
+    g.setColour (ivory);
+    g.drawFittedText (slider.getName(), bounds.withTrimmedTop(bounds.getHeight() - labelHeight).toNearestInt(),
+                      juce::Justification::centred, 1);
+    juce::ignoreUnused(chassis);
 }
 
 void AirwindowsMeter::mouseDown(const juce::MouseEvent &event)
