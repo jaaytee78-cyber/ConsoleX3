@@ -48,23 +48,37 @@ public:
         // in consolex3_faceplate_refined.png. The component spans the complete
         // editor, so these proportions stay registered when the host resizes it.
         const auto area = getLocalBounds().toFloat();
-        const float faceY = area.getHeight() * 0.090f;
-        const float faceH = area.getHeight() * 0.237f;
-        const float faceW = area.getWidth() * 0.450f;
-        const float faceX[2] = { area.getWidth() * 0.038f, area.getWidth() * 0.512f };
+        // Aperture coordinates measured against the 1536 x 1024 faceplate
+        // artwork. Keep the live faces just inside the machined inner lips.
+        const float faceY = area.getHeight() * 0.080f;
+        const float faceH = area.getHeight() * 0.250f;
+        const float faceW = area.getWidth() * 0.4545f;
+        const float faceX[2] = { area.getWidth() * 0.0378f, area.getWidth() * 0.5072f };
         for (int channel=0; channel<2; ++channel)
         {
-            auto panel = juce::Rectangle<float>(area.getX()+faceX[channel],
-                                                area.getY()+faceY, faceW, faceH);
-            // Warm ivory meter face with restrained amber illumination.
+            auto aperture = juce::Rectangle<float>(area.getX()+faceX[channel],
+                                                   area.getY()+faceY, faceW, faceH);
+            // Recessed inner gasket and fine warm edge: the metal lip remains
+            // visible around the illuminated dial face, rather than reading
+            // as a separate floating cream card.
+            auto gasket = aperture.expanded(1.2f, 1.2f);
+            g.setColour(juce::Colour(0xff080909).withAlpha(0.92f));
+            g.fillRoundedRectangle(gasket, 3.5f);
+            g.setColour(juce::Colour(0xffb99559).withAlpha(0.55f));
+            g.drawRoundedRectangle(gasket, 3.5f, 0.8f);
+
+            auto panel = aperture.reduced(1.0f, 1.0f);
+            // Warm ivory illumination, subtly darker at the lower edge.
             juce::ColourGradient faceGlow(
-                juce::Colour(0xffffe6b7).withAlpha(0.98f),
-                panel.getCentreX(), panel.getY() + panel.getHeight() * 0.22f,
-                juce::Colour(0xffc9b995).withAlpha(1.0f),
+                juce::Colour(0xffffe8c0).withAlpha(0.99f),
+                panel.getCentreX(), panel.getY() + panel.getHeight() * 0.18f,
+                juce::Colour(0xffd2c19b).withAlpha(1.0f),
                 panel.getCentreX(), panel.getBottom(), false);
-            faceGlow.addColour(0.52, juce::Colour(0xffe4d5b4));
+            faceGlow.addColour(0.56, juce::Colour(0xffeee0bf));
             g.setGradientFill(faceGlow);
-            g.fillRoundedRectangle(panel, 4.0f);
+            g.fillRoundedRectangle(panel, 2.2f);
+            g.setColour(juce::Colours::white.withAlpha(0.24f));
+            g.drawRoundedRectangle(panel.reduced(0.7f), 2.0f, 0.65f);
             auto face = panel.reduced(panel.getWidth()*0.025f, panel.getHeight()*0.025f);
             g.setColour(juce::Colour(0xff262522));
             g.setFont(juce::FontOptions(juce::jmax(9.0f, panel.getHeight()*0.085f), juce::Font::bold));
