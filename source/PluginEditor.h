@@ -41,13 +41,10 @@ public:
     }
     void paint(juce::Graphics& g) override
     {
-        auto area = getLocalBounds().toFloat().reduced(3.0f);
-        g.setColour(juce::Colour(0xff111416));
-        g.fillRoundedRectangle(area, 7.0f);
-        // Match the VU enclosure trim to the lighter champagne borders
-        // used by the EQ and lower control bays.
-        g.setColour(juce::Colour(0xffb99a62).withAlpha(0.78f));
-        g.drawRoundedRectangle(area, 7.0f, 0.9f);
+        // The photorealistic faceplate supplies the VU bay, recessed wells,
+        // metal trim and chassis. Keep this component transparent outside the
+        // two live ivory meter faces so the meters sit inside those openings.
+        auto area = getLocalBounds().toFloat();
         const float gap = juce::jmax(5.0f, area.getWidth() * 0.018f);
         const float meterW = (area.getWidth() - gap * 3.0f) * 0.5f;
         for (int channel=0; channel<2; ++channel)
@@ -63,9 +60,7 @@ public:
             faceGlow.addColour(0.52, juce::Colour(0xffe4d5b4));
             g.setGradientFill(faceGlow);
             g.fillRoundedRectangle(panel, 4.0f);
-            g.setColour(juce::Colour(0xff8f805f));
-            g.drawRoundedRectangle(panel, 4.0f, 1.0f);
-            auto face = panel.reduced(panel.getWidth()*0.07f, panel.getHeight()*0.10f);
+            auto face = panel.reduced(panel.getWidth()*0.025f, panel.getHeight()*0.025f);
             g.setColour(juce::Colour(0xff262522));
             g.setFont(juce::FontOptions(juce::jmax(9.0f, panel.getHeight()*0.085f), juce::Font::bold));
             g.drawText(channel==0 ? "LEFT" : "RIGHT", face.removeFromTop(panel.getHeight()*0.12f), juce::Justification::centred);
