@@ -52,7 +52,14 @@ public:
         {
             auto panel = juce::Rectangle<float>(area.getX()+gap+(meterW+gap)*channel,
                                                 area.getY()+gap, meterW, area.getHeight()-gap*2.0f);
-            g.setColour(juce::Colour(0xffd9d0b9));
+            // Warm ivory meter face with restrained amber illumination.
+            juce::ColourGradient faceGlow(
+                juce::Colour(0xffffe6b7).withAlpha(0.98f),
+                panel.getCentreX(), panel.getY() + panel.getHeight() * 0.22f,
+                juce::Colour(0xffc9b995).withAlpha(1.0f),
+                panel.getCentreX(), panel.getBottom(), false);
+            faceGlow.addColour(0.52, juce::Colour(0xffe4d5b4));
+            g.setGradientFill(faceGlow);
             g.fillRoundedRectangle(panel, 4.0f);
             g.setColour(juce::Colour(0xff8f805f));
             g.drawRoundedRectangle(panel, 4.0f, 1.0f);
@@ -109,16 +116,18 @@ private:
             target[1] = 0.0f;
         }
 
+        // Time-based analogue ballistics: behaviour remains consistent if
+        // the editor timer runs at a slightly different refresh rate.
+        const float dt = 1.0f / 30.0f;
         for (int i = 0; i < 2; ++i)
         {
-            // Smooth VU-style attack and release while signal updates continue
-            // or during the initial release after transport stops.
-            const float speed = target[i] > needle[i] ? 0.18f : 0.055f;
-            needle[i] += (target[i] - needle[i]) * speed;
+            constexpr float attackSeconds = 0.30f;
+            constexpr float releaseSeconds = 0.30f;
+            const float timeConstant = target[i] > needle[i] ? attackSeconds : releaseSeconds;
+            const float coefficient = 1.0f - std::exp(-dt / timeConstant);
+            needle[i] += (target[i] - needle[i]) * coefficient;
 
-            // A suspended host can leave the GUI without any further audio
-            // callbacks. Guarantee a true resting position rather than
-            // allowing a tiny residual value to remain indefinitely.
+            // Guarantee a true resting position if the host suspends audio.
             if (signalHasStopped && silenceAgeMs > 1800u)
                 needle[i] = 0.0f;
             else if (target[i] == 0.0f && needle[i] < 0.0005f)
