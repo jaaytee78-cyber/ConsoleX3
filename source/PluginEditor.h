@@ -11,10 +11,20 @@ class CustomStereoMeter : public juce::Component, private juce::Timer
 {
 public:
     CustomStereoMeter() { startTimerHz(30); }
-    void setPeakLevels(float left, float right)
+    void setRmsLevels(float left, float right)
     {
-        target[0] = juce::jlimit(0.0f, 1.0f, left);
-        target[1] = juce::jlimit(0.0f, 1.0f, right);
+        // IEC-style VU reference: 0 VU corresponds to -18 dBFS RMS.
+        constexpr float referenceDb = -18.0f;
+        constexpr float displayFloorVu = -20.0f;
+        constexpr float displayRangeVu = 23.0f;
+        const auto toPosition = [](float rms)
+        {
+            const float dbfs = 20.0f * std::log10(juce::jmax(rms, 1.0e-6f));
+            const float vu = dbfs - referenceDb;
+            return juce::jlimit(0.0f, 1.0f, (vu - displayFloorVu) / displayRangeVu);
+        };
+        target[0] = toPosition(left);
+        target[1] = toPosition(right);
     }
     void paint(juce::Graphics& g) override
     {
@@ -68,7 +78,7 @@ public:
             g.fillEllipse(centre.x-4.0f,centre.y-4.0f,8.0f,8.0f);
             g.setColour(juce::Colour(0xff292824));
             g.setFont(juce::FontOptions(juce::jmax(7.0f,panel.getHeight()*0.055f),juce::Font::bold));
-            g.drawText("VU STYLE  |  PEAK-DRIVEN",panel.withTrimmedTop(panel.getHeight()*0.88f).toNearestInt(),juce::Justification::centred);
+            g.drawText("VU  |  RMS  |  0 VU = -18 dBFS",panel.withTrimmedTop(panel.getHeight()*0.88f).toNearestInt(),juce::Justification::centred);
         }
     }
 private:
@@ -76,8 +86,9 @@ private:
     {
         for(int i=0;i<2;++i)
         {
-            const float speed=target[i]>needle[i]?0.34f:0.075f;
-            needle[i]+= (target[i]-needle[i])*speed;
+            // Approximate analogue VU movement: slower rise, controlled return.
+            const float speed = target[i] > needle[i] ? 0.18f : 0.055f;
+            needle[i] += (target[i] - needle[i]) * speed;
         }
         repaint();
     }
@@ -121,6 +132,8 @@ private:
     CustomStereoMeter customStereoMeter;
     float lastPeakLeft = 0.0f;
     float lastPeakRight = 0.0f;
+    float lastRmsLeft = 0.0f;
+    float lastRmsRight = 0.0f;
     float aspectRatio = 1.0;
  
     juce::Slider HIGKnob { "High" };
