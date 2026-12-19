@@ -44,8 +44,10 @@ public:
         auto area = getLocalBounds().toFloat().reduced(3.0f);
         g.setColour(juce::Colour(0xff111416));
         g.fillRoundedRectangle(area, 7.0f);
-        g.setColour(juce::Colour(0xffb99a62));
-        g.drawRoundedRectangle(area, 7.0f, 1.4f);
+        // Match the VU enclosure trim to the lighter champagne borders
+        // used by the EQ and lower control bays.
+        g.setColour(juce::Colour(0xffb99a62).withAlpha(0.78f));
+        g.drawRoundedRectangle(area, 7.0f, 0.9f);
         const float gap = juce::jmax(5.0f, area.getWidth() * 0.018f);
         const float meterW = (area.getWidth() - gap * 3.0f) * 0.5f;
         for (int channel=0; channel<2; ++channel)
