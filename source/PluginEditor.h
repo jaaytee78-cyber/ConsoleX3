@@ -32,7 +32,12 @@ public:
         };
         target[0] = toPosition(left);
         target[1] = toPosition(right);
-        lastRmsUpdateMs = juce::Time::getMillisecondCounter();
+
+        // Only genuine signal activity refreshes the hold timer. Some hosts
+        // continue delivering RMS messages after transport stops; those
+        // silent messages must not keep the needle parked above its rest.
+        if (left > silenceThreshold || right > silenceThreshold)
+            lastSignalMs = juce::Time::getMillisecondCounter();
     }
     void paint(juce::Graphics& g) override
     {
@@ -96,9 +101,9 @@ private:
         // silent blocks, while others suspend processBlock completely.
         // Start the normal analogue return when RMS updates go stale.
         const auto now = juce::Time::getMillisecondCounter();
-        const auto silenceAgeMs = now - lastRmsUpdateMs;
-        const bool updatesStale = silenceAgeMs > 150u;
-        if (updatesStale)
+        const auto silenceAgeMs = now - lastSignalMs;
+        const bool signalHasStopped = silenceAgeMs > 180u;
+        if (signalHasStopped)
         {
             target[0] = 0.0f;
             target[1] = 0.0f;
@@ -114,7 +119,7 @@ private:
             // A suspended host can leave the GUI without any further audio
             // callbacks. Guarantee a true resting position rather than
             // allowing a tiny residual value to remain indefinitely.
-            if (updatesStale && silenceAgeMs > 1800u)
+            if (signalHasStopped && silenceAgeMs > 1800u)
                 needle[i] = 0.0f;
             else if (target[i] == 0.0f && needle[i] < 0.0005f)
                 needle[i] = 0.0f;
@@ -123,7 +128,7 @@ private:
     }
     float target[2]{0.0f,0.0f};
     float needle[2]{0.0f,0.0f};
-    juce::uint32 lastRmsUpdateMs = juce::Time::getMillisecondCounter();
+    juce::uint32 lastSignalMs = juce::Time::getMillisecondCounter();
 };
 
 //==============================================================================
