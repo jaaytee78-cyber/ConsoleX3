@@ -6,6 +6,14 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     juce::ignoreUnused (processorRef);
     setResizable(true, true);
     setLookAndFeel(&airwindowsLookAndFeel);
+    // Console X3 Custom Edition: fixed studio graphite / champagne hardware palette.
+    airwindowsLookAndFeel.defaultColour = juce::Colour(0xff24272a);
+    airwindowsLookAndFeel.setColour(juce::ResizableWindow::backgroundColourId, juce::Colour(0xff24272a));
+    airwindowsLookAndFeel.setColour(juce::Slider::backgroundColourId, juce::Colour(0xff303438));
+    airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b));
+    airwindowsLookAndFeel.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(0xffb99a62));
+    airwindowsLookAndFeel.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xff111315));
+
     if (hostTrackColour != juce::Colour()) {
         airwindowsLookAndFeel.setColour(juce::ResizableWindow::backgroundColourId, hostTrackColour);
         airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, hostTrackColour);
