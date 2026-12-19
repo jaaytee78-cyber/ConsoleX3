@@ -334,6 +334,24 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     addAndMakeVisible(FADKnob);
     FADKnob.setColour(juce::Slider::thumbColourId, juce::Colour().fromFloatRGBA(0.0f, 0.0f, 0.0f, 1.0f)); //fixed thumb color black for blinkenlight
     
+    // Custom Edition interaction refinement: expose the native parameter value while dragging.
+    // Values remain normalized 0-1 because the original DSP does not expose conventional units
+    // for several controls (notably EQ frequency and attack/release).
+    juce::Slider* customControls[] = {
+        &HIGKnob, &HMGKnob, &LMGKnob, &BSGKnob, &HIFKnob, &HMFKnob, &LMFKnob, &BSFKnob,
+        &THRKnob, &ATKKnob, &RLSKnob, &RATKnob, &TRMKnob, &MDEKnob, &DISKnob, &SMOKnob,
+        &MORKnob, &LOPKnob, &LPQKnob, &HIPKnob, &HPQKnob, &PANKnob, &FADKnob
+    };
+    for (auto* control : customControls)
+        control->setPopupDisplayEnabled(true, true, this);
+
+    MDEKnob.setTooltip("Continuous console blend: Channel at 0, neutral at 0.5, Buss at 1.");
+    HIFKnob.setTooltip("High-band frequency character control (normalized; not a direct Hz readout).");
+    HMFKnob.setTooltip("High-mid frequency character control (normalized; not a direct Hz readout).");
+    LMFKnob.setTooltip("Low-mid frequency character control (normalized; not a direct Hz readout).");
+    BSFKnob.setTooltip("Bass frequency character control (normalized; not a direct Hz readout).");
+    ATKKnob.setTooltip("Attack response control (normalized; no fixed millisecond scale).");
+    RLSKnob.setTooltip("Release response control (normalized; no fixed millisecond scale).");
     setSize (airwindowsLookAndFeel.userWidth, airwindowsLookAndFeel.userHeight);
     // Make sure that before the constructor has finished, you've set the editor's size to whatever you need it to be.
 }
