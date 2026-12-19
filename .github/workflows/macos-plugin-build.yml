@@ -1,0 +1,25 @@
+name: macOS plugin build
+
+on:
+  push:
+    branches:
+      - consolex3-custom-edition
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Check out repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up CMake
+        uses: lukka/get-cmake@latest
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build AU and VST3
+        run: cmake --build build --config Release --target ConsoleX3_AU ConsoleX3_VST3 --parallel 3
