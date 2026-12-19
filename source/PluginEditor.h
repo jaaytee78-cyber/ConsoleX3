@@ -44,13 +44,18 @@ public:
         // The photorealistic faceplate supplies the VU bay, recessed wells,
         // metal trim and chassis. Keep this component transparent outside the
         // two live ivory meter faces so the meters sit inside those openings.
-        auto area = getLocalBounds().toFloat();
-        const float gap = juce::jmax(5.0f, area.getWidth() * 0.018f);
-        const float meterW = (area.getWidth() - gap * 3.0f) * 0.5f;
+        // Coordinates are mapped directly to the two inset ivory apertures
+        // in consolex3_faceplate_refined.png. The component spans the complete
+        // editor, so these proportions stay registered when the host resizes it.
+        const auto area = getLocalBounds().toFloat();
+        const float faceY = area.getHeight() * 0.090f;
+        const float faceH = area.getHeight() * 0.237f;
+        const float faceW = area.getWidth() * 0.450f;
+        const float faceX[2] = { area.getWidth() * 0.038f, area.getWidth() * 0.512f };
         for (int channel=0; channel<2; ++channel)
         {
-            auto panel = juce::Rectangle<float>(area.getX()+gap+(meterW+gap)*channel,
-                                                area.getY()+gap, meterW, area.getHeight()-gap*2.0f);
+            auto panel = juce::Rectangle<float>(area.getX()+faceX[channel],
+                                                area.getY()+faceY, faceW, faceH);
             // Warm ivory meter face with restrained amber illumination.
             juce::ColourGradient faceGlow(
                 juce::Colour(0xffffe6b7).withAlpha(0.98f),
