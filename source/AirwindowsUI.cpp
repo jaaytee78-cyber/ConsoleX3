@@ -122,9 +122,11 @@ void AirwindowsLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, i
     g.drawEllipse (faceBounds.reduced(radius * 0.045f), juce::jmax(0.7f, radius * 0.025f));
     // Restrained upper-left specular glint, like a softly lit metal knob.
     g.setColour (juce::Colours::white.withAlpha(0.075f));
-    g.drawArc (faceBounds.getX() + radius * 0.16f, faceBounds.getY() + radius * 0.16f,
-               faceBounds.getWidth() - radius * 0.32f, faceBounds.getHeight() - radius * 0.32f,
-               juce::degreesToRadians(202.0f), juce::degreesToRadians(258.0f), true, 1.0f);
+    juce::Path highlightArc;
+    highlightArc.addArc (faceBounds.getX() + radius * 0.16f, faceBounds.getY() + radius * 0.16f,
+                         faceBounds.getWidth() - radius * 0.32f, faceBounds.getHeight() - radius * 0.32f,
+                         juce::degreesToRadians(202.0f), juce::degreesToRadians(258.0f), true);
+    g.strokePath (highlightArc, juce::PathStrokeType (1.0f));
 
     // Ten engraved position marks around the control.
     const float tickInner = radius * 0.78f;
