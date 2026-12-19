@@ -22,8 +22,8 @@ PluginEditor::PluginEditor (PluginProcessor& p)
         airwindowsLookAndFeel.setColour(juce::Slider::thumbColourId, juce::Colour(0xffffb45b)); // Custom Edition unified amber accent
     }
     customFaceplate = juce::ImageCache::getFromMemory(
-        BinaryData::consolex3_faceplate_q88_jpg,
-        BinaryData::consolex3_faceplate_q88_jpgSize);
+        BinaryData::consolex3_faceplate_refined_png,
+        BinaryData::consolex3_faceplate_refined_pngSize);
     updateTrackProperties();
     updatePluginSize();
     
