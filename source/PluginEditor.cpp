@@ -28,6 +28,8 @@ PluginEditor::PluginEditor (PluginProcessor& p)
     idleTimer->startTimer(1000/30); //space between UI screen updates. Larger is slower updates to screen
     
     meter.setOpaque(true);
+    addAndMakeVisible(customStereoMeter);
+    meter.setVisible(false);
     meter.resetArrays();
     meter.displayTrackName = hostTrackName;
     meter.displayTrackLetter = hostTrackName.substring(0,1);
@@ -541,6 +543,7 @@ void PluginEditor::resized()
         meter.displayWidth = (int)area.getWidth();
         meter.displayHeight = (int)area.getHeight(); //meter-only display for tiny windows
         meter.setBounds(area);
+        customStereoMeter.setBounds(area);
         int step = area.getWidth()+1;
         area.translate(step, area.getHeight()+1);         //move all controls offscreen diagonally
         HIFKnob.setBounds(area); area.translate(step, 0); //and make them not overlap even while offscreen
@@ -573,6 +576,7 @@ void PluginEditor::resized()
         meter.displayWidth -= (linewidth*3);
         meter.displayHeight -= (linewidth*3);
         meter.setBounds(area.getX()+linewidth,area.getY()+linewidth,meter.displayWidth,meter.displayHeight);
+        customStereoMeter.setBounds(area.getX()+linewidth,area.getY()+linewidth,meter.displayWidth,meter.displayHeight);
         area.removeFromTop(meter.displayHeight+(linewidth*3)); //remaining area is for controls. getProportion sets first start X and Y placement, then size X and Y placement
         area.removeFromBottom(linewidth);
         aspectRatio = (float)area.getWidth() / (float)area.getHeight(); //Larger than 1: horisontal. Smaller than 1: vertical
@@ -1249,8 +1253,8 @@ void PluginEditor::idle()
                 if (msg.which == PluginProcessor::KNOBFAD) {FADKnob.setValue(msg.newValue, juce::NotificationType::dontSendNotification); break;}
                 break; //this can grab the knobs away from the user! Should cause the knob to repaint, too.
                 
-            case PluginProcessor::AudioToUIMessage::PEAK_LEFT: meter.pushPeakL(msg.newValue); break;
-            case PluginProcessor::AudioToUIMessage::PEAK_RIGHT: meter.pushPeakR(msg.newValue); break;
+            case PluginProcessor::AudioToUIMessage::PEAK_LEFT: meter.pushPeakL(msg.newValue); lastPeakLeft = msg.newValue; customStereoMeter.setPeakLevels(lastPeakLeft, lastPeakRight); break;
+            case PluginProcessor::AudioToUIMessage::PEAK_RIGHT: meter.pushPeakR(msg.newValue); lastPeakRight = msg.newValue; customStereoMeter.setPeakLevels(lastPeakLeft, lastPeakRight); break;
             case PluginProcessor::AudioToUIMessage::SLEW_LEFT: meter.pushSlewL(msg.newValue); break;
             case PluginProcessor::AudioToUIMessage::SLEW_RIGHT: meter.pushSlewR(msg.newValue); break;
             case PluginProcessor::AudioToUIMessage::ZERO_LEFT: meter.pushZeroL(msg.newValue); break;
