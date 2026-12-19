@@ -17,7 +17,7 @@ public:
         constexpr float referenceDb = -18.0f;
         constexpr float displayFloorVu = -20.0f;
         constexpr float displayRangeVu = 23.0f;
-        const auto toPosition = [](float rms)
+        const auto toPosition = [=](float rms)
         {
             const float dbfs = 20.0f * std::log10(juce::jmax(rms, 1.0e-6f));
             const float vu = dbfs - referenceDb;
