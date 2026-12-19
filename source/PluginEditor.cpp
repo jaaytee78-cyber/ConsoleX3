@@ -930,16 +930,23 @@ void PluginEditor::resized()
         // Reflow the six Console / Character controls into a compact 2 x 3
         // rotary bank. The previous narrow vertical slider stack caused labels
         // and controls to collide at the common portrait plugin size.
-        if (aspectRatio < 1.0f)
+        // Use the actual gap between the Filters and Output banks. The old
+        // control-union bounds were inherited from the narrow legacy vertical
+        // stack, and the aspect-ratio gate failed at the near-square host size.
+        // This layout is deliberately applied at every supported editor size.
         {
-            auto characterBounds = TRMKnob.getBounds()
-                .getUnion(MDEKnob.getBounds()).getUnion(DISKnob.getBounds())
-                .getUnion(SMOKnob.getBounds()).getUnion(MORKnob.getBounds())
-                .getUnion(PANKnob.getBounds()).reduced(2);
-            const int gapX = 3;
-            const int gapY = 2;
-            const int cellW = (characterBounds.getWidth() - gapX) / 2;
-            const int cellH = (characterBounds.getHeight() - (2 * gapY)) / 3;
+            const int left = LPQKnob.getRight() + 8;
+            const int right = FADKnob.getX() - 8;
+            const int top = THRKnob.getY() - 64;
+            const int bottom = std::max(FADKnob.getBottom(), LPQKnob.getBottom()) + 42;
+            juce::Rectangle<int> characterBounds(left, top,
+                std::max(1, right - left), std::max(1, bottom - top));
+            characterBounds = characterBounds.reduced(2, 2);
+
+            const int gapX = 5;
+            const int gapY = 5;
+            const int cellW = std::max(1, (characterBounds.getWidth() - gapX) / 2);
+            const int cellH = std::max(1, (characterBounds.getHeight() - (2 * gapY)) / 3);
             juce::Slider* characterControls[] = {
                 &TRMKnob, &MDEKnob, &DISKnob, &SMOKnob, &MORKnob, &PANKnob
             };
