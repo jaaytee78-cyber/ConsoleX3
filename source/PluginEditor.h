@@ -25,6 +25,7 @@ public:
         };
         target[0] = toPosition(left);
         target[1] = toPosition(right);
+        lastRmsUpdateMs = juce::Time::getMillisecondCounter();
     }
     void paint(juce::Graphics& g) override
     {
@@ -84,16 +85,28 @@ public:
 private:
     void timerCallback() override
     {
+        // Some hosts suspend processBlock immediately when transport stops.
+        // If no fresh RMS samples arrive, release the meter towards silence.
+        const auto now = juce::Time::getMillisecondCounter();
+        if (now - lastRmsUpdateMs > 150u)
+        {
+            target[0] = 0.0f;
+            target[1] = 0.0f;
+        }
+
         for(int i=0;i<2;++i)
         {
             // Approximate analogue VU movement: slower rise, controlled return.
             const float speed = target[i] > needle[i] ? 0.18f : 0.055f;
             needle[i] += (target[i] - needle[i]) * speed;
+            if (target[i] == 0.0f && needle[i] < 0.0005f)
+                needle[i] = 0.0f;
         }
         repaint();
     }
     float target[2]{0.0f,0.0f};
     float needle[2]{0.0f,0.0f};
+    juce::uint32 lastRmsUpdateMs = juce::Time::getMillisecondCounter();
 };
 
 //==============================================================================
