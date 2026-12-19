@@ -634,7 +634,7 @@ void PluginEditor::resized()
         meter.displayWidth = (int)area.getWidth();
         meter.displayHeight = (int)area.getHeight(); //meter-only display for tiny windows
         meter.setBounds(area);
-        customStereoMeter.setBounds(area);
+        customStereoMeter.setBounds(getLocalBounds());
         int step = area.getWidth()+1;
         area.translate(step, area.getHeight()+1);         //move all controls offscreen diagonally
         HIFKnob.setBounds(area); area.translate(step, 0); //and make them not overlap even while offscreen
@@ -667,7 +667,9 @@ void PluginEditor::resized()
         meter.displayWidth -= (linewidth*3);
         meter.displayHeight -= (linewidth*3);
         meter.setBounds(area.getX()+linewidth,area.getY()+linewidth,meter.displayWidth,meter.displayHeight);
-        customStereoMeter.setBounds(area.getX()+linewidth,area.getY()+linewidth,meter.displayWidth,meter.displayHeight);
+        // The live meter faces are positioned against the faceplate artwork,
+        // not the legacy Airwindows meter's inset/golden-ratio display bounds.
+        customStereoMeter.setBounds(getLocalBounds());
         area.removeFromTop(meter.displayHeight+(linewidth*3)); //remaining area is for controls. getProportion sets first start X and Y placement, then size X and Y placement
         area.removeFromBottom(linewidth);
         aspectRatio = (float)area.getWidth() / (float)area.getHeight(); //Larger than 1: horisontal. Smaller than 1: vertical
