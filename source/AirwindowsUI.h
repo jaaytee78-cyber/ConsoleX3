@@ -4,6 +4,7 @@
 #ifndef AIRWINDOWSUI_H
 #define AIRWINDOWSUI_H
 #include "PluginProcessor.h"
+#include "BinaryData.h"
 
 
 class AirwindowsLookAndFeel : public juce::LookAndFeel_V4
@@ -14,6 +15,7 @@ public:
 
     AirwindowsLookAndFeel()
     {
+        customKnobImage = juce::ImageCache::getFromMemory(BinaryData::consolex3_gold_knob_transparent_png, BinaryData::consolex3_gold_knob_transparent_pngSize);
         setColour(juce::Slider::backgroundColourId, juce::Colours::red);
         setColour(juce::Slider::thumbColourId, juce::Colours::grey);
         setColour(juce::Slider::trackColourId, juce::Colours::grey);
