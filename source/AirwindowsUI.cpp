@@ -89,141 +89,46 @@ void AirwindowsLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, i
 {
     const auto bounds = juce::Rectangle<float>((float)x, (float)y, (float)width, (float)height);
     const float labelHeight = juce::jmax(12.0f, bounds.getHeight() * 0.22f);
-    auto dial = bounds.withTrimmedBottom(labelHeight + 2.0f).reduced(3.0f);
-    const float radius = juce::jmax(4.0f, juce::jmin(dial.getWidth(), dial.getHeight()) * 0.43f);
-    const auto centre = dial.getCentre();
-    const float angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle);
+    const auto dial = bounds.withTrimmedBottom(labelHeight + 2.0f).reduced(2.0f);
+    const float diameter = juce::jmin(dial.getWidth(), dial.getHeight());
+    const auto knobBounds = juce::Rectangle<float>(0.0f, 0.0f, diameter, diameter).withCentre(dial.getCentre());
 
-    const juce::Colour chassis (0xff25282b);
-    const juce::Colour brass (0xffb99a62);
-    const juce::Colour brassDark (0xff705a38);
-    const juce::Colour face (0xff34383b);
-    const juce::Colour ivory (0xffeee5d2);
-    const juce::Colour amber (0xffffb45b);
+    // Use the supplied high-resolution transparent artwork as the physical
+    // knob surface. It is embedded in BinaryData, so it works in AU/VST3
+    // bundles without relying on an external file path.
+    if (customKnobImage.isValid())
+        g.drawImage(customKnobImage, knobBounds, juce::RectanglePlacement::centred);
 
-    // Layered champagne-metal bezel: dark machined sidewall, bright outer lip,
-    // and a fine inner retaining ring for a more substantial hardware feel.
-    const auto shadowBounds = dial.withSizeKeepingCentre(radius * 2.16f, radius * 2.16f).translated(0.0f, radius * 0.055f);
-    const auto bezelBounds = dial.withSizeKeepingCentre(radius * 2.08f, radius * 2.08f);
-    const auto lipBounds = dial.withSizeKeepingCentre(radius * 2.025f, radius * 2.025f);
-    const auto innerBezelBounds = dial.withSizeKeepingCentre(radius * 1.94f, radius * 1.94f);
-    g.setColour (juce::Colours::black.withAlpha(0.68f));
-    g.fillEllipse (shadowBounds);
-    juce::ColourGradient bezelGradient (juce::Colour(0xffe2c58a),
-                                         bezelBounds.getX(), bezelBounds.getY(),
-                                         brassDark,
-                                         bezelBounds.getRight(), bezelBounds.getBottom(), false);
-    bezelGradient.addColour (0.24, juce::Colour(0xff9d7c49));
-    bezelGradient.addColour (0.52, juce::Colour(0xffd0b078));
-    bezelGradient.addColour (0.78, juce::Colour(0xff80633e));
-    g.setGradientFill (bezelGradient);
-    g.fillEllipse (bezelBounds);
-    g.setColour (juce::Colour(0xffffe5ad).withAlpha(0.82f));
-    g.drawEllipse (lipBounds, juce::jmax(1.0f, radius * 0.035f));
-    g.setColour (juce::Colour(0xff5f492d).withAlpha(0.95f));
-    g.drawEllipse (innerBezelBounds, juce::jmax(0.8f, radius * 0.025f));
-    // Narrow upper-left reflection catches the metal lip without looking chrome-like.
-    g.setColour (juce::Colours::white.withAlpha(0.24f));
-    juce::Path bezelGlint;
-    bezelGlint.addArc (lipBounds.getX() + radius * 0.07f, lipBounds.getY() + radius * 0.07f,
-                       lipBounds.getWidth() - radius * 0.14f, lipBounds.getHeight() - radius * 0.14f,
-                       juce::degreesToRadians(205.0f), juce::degreesToRadians(255.0f), true);
-    g.strokePath (bezelGlint, juce::PathStrokeType (juce::jmax(0.8f, radius * 0.035f)));
+    // The indicator is deliberately rendered separately so the metal body
+    // remains stationary while the pointer follows the live parameter value.
+    const auto centre = knobBounds.getCentre();
+    const float angle = rotaryStartAngle + sliderPos * (rotaryEndAngle - rotaryStartAngle)
+                        - juce::MathConstants<float>::halfPi;
+    const float pointerLength = diameter * 0.315f;
+    const juce::Point<float> tip(centre.x + std::cos(angle) * pointerLength,
+                                 centre.y + std::sin(angle) * pointerLength);
+    const float pointerWidth = juce::jmax(1.2f, diameter * 0.012f);
 
-    // Subtle radial face shading gives the control a machined, domed surface
-    // without changing its geometry or interaction.
-    const auto faceBounds = dial.withSizeKeepingCentre(radius * 1.88f, radius * 1.88f);
-    juce::ColourGradient faceGradient (juce::Colour(0xff51565a),
-                                       centre.x - radius * 0.42f, centre.y - radius * 0.52f,
-                                       juce::Colour(0xff25292d),
-                                       centre.x + radius * 0.62f, centre.y + radius * 0.72f, true);
-    faceGradient.addColour (0.48, face);
-    g.setGradientFill (faceGradient);
-    g.fillEllipse (faceBounds);
-    g.setColour (juce::Colour(0xff73777a).withAlpha(0.48f));
-    g.drawEllipse (faceBounds.reduced(radius * 0.045f), juce::jmax(0.7f, radius * 0.025f));
-    // Restrained upper-left specular glint, like a softly lit metal knob.
-    g.setColour (juce::Colours::white.withAlpha(0.075f));
-    juce::Path highlightArc;
-    highlightArc.addArc (faceBounds.getX() + radius * 0.16f, faceBounds.getY() + radius * 0.16f,
-                         faceBounds.getWidth() - radius * 0.32f, faceBounds.getHeight() - radius * 0.32f,
-                         juce::degreesToRadians(202.0f), juce::degreesToRadians(258.0f), true);
-    g.strokePath (highlightArc, juce::PathStrokeType (1.0f));
+    g.setColour(juce::Colours::black.withAlpha(0.72f));
+    g.drawLine(centre.x + 0.8f, centre.y + 1.0f, tip.x + 0.8f, tip.y + 1.0f, pointerWidth + 1.8f);
+    g.setColour(juce::Colour(0xffffb94f).withAlpha(0.98f));
+    g.drawLine(centre.x, centre.y, tip.x, tip.y, pointerWidth);
+    g.setColour(juce::Colour(0xffffedbd).withAlpha(0.88f));
+    g.drawLine(centre.x, centre.y, tip.x, tip.y, juce::jmax(0.65f, pointerWidth * 0.34f));
 
-    // Ten engraved position marks around the control.
-    const float tickInner = radius * 0.78f;
-    const float tickOuter = radius * 0.91f;
-    for (int i = 0; i <= 10; ++i)
-    {
-        const float a = rotaryStartAngle + (rotaryEndAngle - rotaryStartAngle) * (float)i / 10.0f;
-        const juce::Point<float> p1 (centre.x + std::cos(a - juce::MathConstants<float>::halfPi) * tickInner,
-                                     centre.y + std::sin(a - juce::MathConstants<float>::halfPi) * tickInner);
-        const juce::Point<float> p2 (centre.x + std::cos(a - juce::MathConstants<float>::halfPi) * tickOuter,
-                                     centre.y + std::sin(a - juce::MathConstants<float>::halfPi) * tickOuter);
-        g.setColour (i == 5 ? ivory : brass.withAlpha(0.78f));
-        g.drawLine (p1.x, p1.y, p2.x, p2.y, i == 5 ? 1.7f : 1.0f);
-    }
+    // Small machined centre cap hides the pointer origin cleanly.
+    const float hub = juce::jmax(4.0f, diameter * 0.055f);
+    g.setColour(juce::Colour(0xff18191a));
+    g.fillEllipse(centre.x - hub * 0.72f, centre.y - hub * 0.72f, hub * 1.44f, hub * 1.44f);
+    g.setColour(juce::Colour(0xffd9ad61));
+    g.drawEllipse(centre.x - hub * 0.72f, centre.y - hub * 0.72f, hub * 1.44f, hub * 1.44f, 1.1f);
+    g.setColour(juce::Colour(0xffffc66d));
+    g.fillEllipse(centre.x - hub * 0.27f, centre.y - hub * 0.27f, hub * 0.54f, hub * 0.54f);
 
-    // Tapered amber pointer with a soft shadow and a fine illuminated spine.
-    const float pointerRadius = radius * 0.69f;
-    const juce::Point<float> pointer (centre.x + std::cos(angle - juce::MathConstants<float>::halfPi) * pointerRadius,
-                                      centre.y + std::sin(angle - juce::MathConstants<float>::halfPi) * pointerRadius);
-    const juce::Point<float> direction ((pointer.x - centre.x) / pointerRadius,
-                                        (pointer.y - centre.y) / pointerRadius);
-    const juce::Point<float> normal (-direction.y, direction.x);
-    const auto base = centre + direction * (radius * 0.12f);
-    const auto tip = centre + direction * (pointerRadius * 0.94f);
-    juce::Path needleShadow;
-    needleShadow.addQuadrilateral(base.x + normal.x * radius * 0.075f + 0.8f,
-                                  base.y + normal.y * radius * 0.075f + 0.8f,
-                                  base.x - normal.x * radius * 0.075f + 0.8f,
-                                  base.y - normal.y * radius * 0.075f + 0.8f,
-                                  tip.x + normal.x * radius * 0.018f + 0.8f,
-                                  tip.y + normal.y * radius * 0.018f + 0.8f,
-                                  tip.x - normal.x * radius * 0.018f + 0.8f,
-                                  tip.y - normal.y * radius * 0.018f + 0.8f);
-    g.setColour (juce::Colours::black.withAlpha(0.52f));
-    g.fillPath (needleShadow);
-    juce::Path needle;
-    needle.addQuadrilateral(base.x + normal.x * radius * 0.065f,
-                            base.y + normal.y * radius * 0.065f,
-                            base.x - normal.x * radius * 0.065f,
-                            base.y - normal.y * radius * 0.065f,
-                            tip.x - normal.x * radius * 0.012f,
-                            tip.y - normal.y * radius * 0.012f,
-                            tip.x + normal.x * radius * 0.012f,
-                            tip.y + normal.y * radius * 0.012f);
-    juce::ColourGradient needleGradient (juce::Colour(0xffffd18a), base.x, base.y,
-                                         juce::Colour(0xffc47735), tip.x, tip.y, false);
-    needleGradient.addColour(0.58, amber);
-    g.setGradientFill(needleGradient);
-    g.fillPath(needle);
-    g.setColour (juce::Colours::white.withAlpha(0.62f));
-    g.drawLine (base.x + normal.x * radius * 0.018f, base.y + normal.y * radius * 0.018f,
-                tip.x, tip.y, juce::jmax(0.65f, radius * 0.018f));
-
-    // Three-piece machined hub: dark socket, champagne collar, warm centre pin.
-    const auto hubOuter = dial.withSizeKeepingCentre(radius * 0.29f, radius * 0.29f);
-    const auto hubInner = dial.withSizeKeepingCentre(radius * 0.205f, radius * 0.205f);
-    const auto hubCore = dial.withSizeKeepingCentre(radius * 0.115f, radius * 0.115f);
-    g.setColour (juce::Colours::black.withAlpha(0.72f));
-    g.fillEllipse (hubOuter.translated(0.0f, radius * 0.025f));
-    g.setColour (juce::Colour(0xffd5b77d));
-    g.fillEllipse (hubOuter);
-    g.setColour (juce::Colour(0xff6b5435));
-    g.drawEllipse (hubOuter, juce::jmax(0.7f, radius * 0.018f));
-    g.setColour (juce::Colour(0xff34383b));
-    g.fillEllipse (hubInner);
-    g.setColour (amber);
-    g.fillEllipse (hubCore);
-    g.setColour (juce::Colours::white.withAlpha(0.58f));
-    g.drawEllipse (hubCore, 0.65f);
-
-    g.setFont (juce::FontOptions(juce::jmax(12.5f, labelHeight * 0.82f), juce::Font::bold));
-    g.setColour (ivory);
-    g.drawFittedText (slider.getName(), bounds.withTrimmedTop(bounds.getHeight() - labelHeight).toNearestInt(),
-                      juce::Justification::centred, 1);
-    juce::ignoreUnused(chassis);
+    g.setFont(juce::FontOptions(juce::jmax(12.5f, labelHeight * 0.82f), juce::Font::bold));
+    g.setColour(juce::Colour(0xffeee5d2));
+    g.drawFittedText(slider.getName(), bounds.withTrimmedTop(bounds.getHeight() - labelHeight).toNearestInt(),
+                     juce::Justification::centred, 1);
 }
 
 void AirwindowsMeter::mouseDown(const juce::MouseEvent &event)
